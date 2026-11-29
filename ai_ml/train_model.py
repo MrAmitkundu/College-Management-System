@@ -1,3 +1,4 @@
+
 import pandas as pd
 import joblib
 
@@ -18,8 +19,8 @@ X = data[
     ]
 ]
 
-# Output
-y = data["Final Result"]
+# Output column
+y = data["Result"]
 
 # Split dataset
 X_train, X_test, y_train, y_test = train_test_split(
@@ -45,3 +46,6 @@ print("Accuracy:", accuracy_score(y_test, predictions))
 
 # Save model
 joblib.dump(model, "student_model.pkl")
+
+print("Model trained successfully!")
+print("Model saved as student_model.pkl")
