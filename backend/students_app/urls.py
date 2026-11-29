@@ -20,6 +20,9 @@ urlpatterns = [
     path("notice/", views.notice_list, name="notice-list"),
     path("notice/<int:notice_id>/", views.notice_detail, name="notice-detail"),
 
+    # Recent Activities API
+    path("activities/", views.activity_list, name="activity-list"),
+
     # Dashboard Overview API
     path(
         "dashboard/overview/",

@@ -19,6 +19,7 @@ from .models import (
     Faculty,
     Examination,
     Notice,
+    RecentActivity,
 )
 
 from .serializers import (
@@ -27,8 +28,22 @@ from .serializers import (
     FacultySerializer,
     ExaminationSerializer,
     NoticeSerializer,
+    RecentActivitySerializer,
     _promotion_cache_key,
 )
+
+
+def _log_activity(text, category="General", performed_by="Admin", reference_id=None):
+    """Safely record an event into recent_activities without breaking main requests."""
+    try:
+        RecentActivity.objects.create(
+            text=str(text)[:255],
+            category=category,
+            performed_by=performed_by,
+            reference_id=str(reference_id) if reference_id is not None else None,
+        )
+    except Exception:
+        pass
 
 
 def _format_ordinal(num):
@@ -84,6 +99,12 @@ def student_list(request):
         )
         cache.delete(_promotion_cache_key(student.student_id))
 
+    _log_activity(
+        text=f"New student {student.student_name} enrolled ({student.department or 'General'}, {student.semester or '1st'} Sem)",
+        category="Students",
+        reference_id=student.student_id,
+    )
+
     return Response(StudentSerializer(student).data, status=status.HTTP_201_CREATED)
 
 
@@ -119,6 +140,13 @@ def edit_student(request, student_id):
     serializer = StudentSerializer(student, data=data, partial=True)
     serializer.is_valid(raise_exception=True)
     serializer.save()
+
+    _log_activity(
+        text=f"Updated profile details for student {student.student_name} ({student.student_id})",
+        category="Students",
+        reference_id=student.student_id,
+    )
+
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
@@ -151,6 +179,13 @@ def promote_student(request, student_id):
     cache.set(_promotion_cache_key(student.student_id), previous_semester, timeout=None)
 
     student.refresh_from_db()
+
+    _log_activity(
+        text=f"Promoted {student.student_name} to {next_semester} semester (Pending Fee)",
+        category="Students",
+        reference_id=student.student_id,
+    )
+
     return Response(StudentSerializer(student).data, status=status.HTTP_200_OK)
 
 
@@ -190,6 +225,12 @@ def approve_pending_fee(request, student_id):
     cache.delete(_promotion_cache_key(student.student_id))
     student.refresh_from_db()
 
+    _log_activity(
+        text=f"Approved semester fee for {student.student_name} (Txn: {txn.transaction_id})",
+        category="Transactions",
+        reference_id=txn.transaction_id,
+    )
+
     return Response(
         {
             "ok": True,
@@ -225,6 +266,13 @@ def revert_semester(request, student_id):
     )
     cache.delete(_promotion_cache_key(student.student_id))
     student.refresh_from_db()
+
+    _log_activity(
+        text=f"Reverted {student.student_name} back to {previous_semester} semester",
+        category="Students",
+        reference_id=student.student_id,
+    )
+
     return Response(StudentSerializer(student).data, status=status.HTTP_200_OK)
 
 
@@ -271,6 +319,13 @@ def faculty_list(request):
 
     with transaction.atomic():
         faculty_member = serializer.save(faculty_id=_generate_faculty_id())
+
+    _log_activity(
+        text=f"Added faculty member {faculty_member.teacher_name} ({faculty_member.department or 'General'})",
+        category="Faculty",
+        reference_id=faculty_member.faculty_id,
+    )
+
     return Response(
         FacultySerializer(faculty_member).data,
         status=status.HTTP_201_CREATED,
@@ -445,6 +500,12 @@ def examination_list(request):
     with transaction.atomic():
         examination = serializer.save()
 
+    _log_activity(
+        text=f"Scheduled {examination.subject} exam ({examination.department}, Sem {examination.semester}) on {examination.date}",
+        category="Examinations",
+        reference_id=examination.exam_id,
+    )
+
     response_data = ExaminationSerializer(examination).data
     response_data["status"] = _get_exam_status(examination.date, examination.time_slot)
     return Response(response_data, status=status.HTTP_201_CREATED)
@@ -513,14 +574,49 @@ def notice_list(request):
             date=timezone.localdate(),
         )
 
+    _log_activity(
+        text=f"Published new {notice.priority} priority notice: {notice.notice_topic}",
+        category="Notices",
+        reference_id=notice.notice_id,
+    )
+
     return Response(NoticeSerializer(notice).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["DELETE"])
 def notice_detail(request, notice_id):
     notice = get_object_or_404(Notice, pk=notice_id)
+    topic = notice.notice_topic
     notice.delete()
+
+    _log_activity(
+        text=f"Deleted notice: {topic}",
+        category="Notices",
+        reference_id=notice_id,
+    )
+
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ==========================================
+# RECENT ACTIVITIES API
+# ==========================================
+
+@api_view(["GET"])
+def activity_list(request):
+    queryset = RecentActivity.objects.all().order_by("-created_at", "-activity_id")
+
+    limit_param = request.query_params.get("limit")
+    if limit_param:
+        try:
+            limit = int(limit_param)
+            if limit > 0:
+                queryset = queryset[:limit]
+        except ValueError:
+            pass
+
+    serializer = RecentActivitySerializer(queryset, many=True)
+    return Response(serializer.data)
 
 
 # ==========================================
