@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 import {
@@ -39,9 +38,8 @@ export default function Sidebar({
         fixed
         top-0
         left-0
-        z-50
-        ${sidebarOpen ? 'w-64' : 'w-20'}
-        h-screen
+        z-40
+        h-dvh
         bg-[#092147]
         text-white
         flex
@@ -53,26 +51,44 @@ export default function Sidebar({
         shrink-0
         border-r
         border-white/10
+        ${
+          sidebarOpen
+            ? 'translate-x-0 w-64'
+            : '-translate-x-full md:translate-x-0 md:w-20'
+        }
       `}
     >
       {/* College Logo and Header */}
       <div className="shrink-0">
-        <div className="px-4 py-6 flex flex-col items-center text-center border-b border-white/10">
+        <div
+          className={`
+            px-4
+            ${sidebarOpen ? 'py-5' : 'py-4'}
+            flex
+            flex-col
+            items-center
+            text-center
+            border-b
+            border-white/10
+            transition-all
+            duration-300
+          `}
+        >
           <div
-            className="
-              w-12
-              h-16
+            className={`
+              ${sidebarOpen ? 'w-12 h-16 mb-3' : 'w-10 h-12 mb-0'}
               bg-amber-400/15
               border
               border-amber-400/40
               flex
               items-center
               justify-center
-              mb-3
               shadow-inner
               overflow-hidden
               rounded-lg
-            "
+              transition-all
+              duration-300
+            `}
           >
             <img
               src={collegeLogo}
@@ -102,7 +118,7 @@ export default function Sidebar({
           overflow-y-auto
           overflow-x-hidden
           px-3
-          py-5
+          py-4
           space-y-1
           custom-sidebar-scrollbar
         "
@@ -121,8 +137,7 @@ export default function Sidebar({
                 w-full
                 flex
                 items-center
-                ${sidebarOpen ? 'gap-3.5' : 'justify-center'}
-                px-4
+                ${sidebarOpen ? 'gap-3.5 px-4' : 'justify-center px-2'}
                 py-3
                 rounded-xl
                 text-sm
@@ -140,7 +155,7 @@ export default function Sidebar({
               <Icon className="w-5 h-5 shrink-0" />
 
               {sidebarOpen && (
-                <span className="whitespace-nowrap">
+                <span className="whitespace-nowrap truncate">
                   {item.name}
                 </span>
               )}
@@ -150,7 +165,7 @@ export default function Sidebar({
       </nav>
 
       {/* Bottom Section */}
-      <div className="shrink-0 border-t border-white/10 p-4">
+      <div className="shrink-0 border-t border-white/10 p-3 sm:p-4">
         <button
           type="button"
           title={!sidebarOpen ? 'Logout' : undefined}
@@ -159,8 +174,7 @@ export default function Sidebar({
             w-full
             flex
             items-center
-            ${sidebarOpen ? 'gap-3.5' : 'justify-center'}
-            px-4
+            ${sidebarOpen ? 'gap-3.5 px-4' : 'justify-center px-2'}
             py-3
             rounded-xl
             text-sm
@@ -179,8 +193,8 @@ export default function Sidebar({
         </button>
 
         {sidebarOpen && (
-          <div className="mt-4 px-3 pb-2">
-            <p className="font-serif italic text-sm text-blue-100/80 leading-relaxed">
+          <div className="mt-3 px-3 pb-1">
+            <p className="font-serif italic text-xs sm:text-sm text-blue-100/80 leading-relaxed">
               Education Today...
               <br />
               A Better Tomorrow...
