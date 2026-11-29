@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Clock,
   ArrowLeft,
@@ -10,14 +10,43 @@ import {
   Bell,
   Calendar,
   Activity,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
-import { activities } from '../data/mockData';
+
+const ACTIVITIES_API_URL = 'http://127.0.0.1:8000/api/activities/';
 
 export default function ActivitiesView({ onNavigate }) {
+  const [activitiesList, setActivitiesList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // Infer category if not explicitly provided in mockData
+  const fetchActivities = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      const response = await fetch(ACTIVITIES_API_URL);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch activities (${response.status})`);
+      }
+
+      const data = await response.json();
+      setActivitiesList(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Activities fetch error:', err);
+      setError(err.message || 'Unable to load activities from server.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchActivities();
+  }, [fetchActivities]);
+
   const getActivityCategory = (item) => {
     if (item.category) return item.category;
     const text = String(item.text || '').toLowerCase();
@@ -75,14 +104,22 @@ export default function ActivitiesView({ onNavigate }) {
   };
 
   const enrichedActivities = useMemo(() => {
-    return (activities || []).map((item, idx) => ({
+    return activitiesList.map((item, idx) => ({
       ...item,
-      id: item.id ?? idx + 1,
+      id: item.activity_id ?? item.id ?? idx + 1,
       resolvedCategory: getActivityCategory(item),
     }));
-  }, []);
+  }, [activitiesList]);
 
-  const categories = ['All', 'Students', 'Transactions', 'Notices', 'Examinations', 'Faculty', 'General'];
+  const categories = [
+    'All',
+    'Students',
+    'Transactions',
+    'Notices',
+    'Examinations',
+    'Faculty',
+    'General',
+  ];
 
   const filteredActivities = useMemo(() => {
     return enrichedActivities.filter((item) => {
@@ -123,6 +160,16 @@ export default function ActivitiesView({ onNavigate }) {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={fetchActivities}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+
           <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-blue-50 text-[#1464F6]">
             {filteredActivities.length}{' '}
             {filteredActivities.length === 1 ? 'Activity' : 'Activities'}
@@ -166,14 +213,41 @@ export default function ActivitiesView({ onNavigate }) {
 
       {/* Activity Timeline List */}
       <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-100">
-        {filteredActivities.length === 0 ? (
+        {loading ? (
+          <div className="space-y-3">
+            {[1, 2, 3, 4, 5].map((item) => (
+              <div
+                key={item}
+                className="h-14 rounded-xl bg-slate-50 animate-pulse border border-slate-100"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="py-12 text-center">
+            <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-2" />
+            <p className="text-sm font-semibold text-slate-700">
+              Unable to load activities
+            </p>
+            <p className="text-xs text-slate-400 mt-1">{error}</p>
+            <button
+              type="button"
+              onClick={fetchActivities}
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1464F6] text-white text-xs font-semibold hover:opacity-95 transition cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Try Again
+            </button>
+          </div>
+        ) : filteredActivities.length === 0 ? (
           <div className="py-12 text-center">
             <Clock className="w-10 h-10 text-slate-300 mx-auto mb-2" />
             <p className="text-sm font-semibold text-slate-700">
               No matching activities found
             </p>
             <p className="text-xs text-slate-400 mt-1">
-              Try adjusting your search query or category filter.
+              {activitiesList.length === 0
+                ? 'No activities have been recorded in the database yet.'
+                : 'Try adjusting your search query or category filter.'}
             </p>
           </div>
         ) : (
@@ -205,9 +279,16 @@ export default function ActivitiesView({ onNavigate }) {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 shrink-0 pl-1 sm:pl-0">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>{item.time}</span>
+                  <div className="flex items-center gap-3 text-xs text-slate-400 shrink-0 pl-1 sm:pl-0">
+                    {item.performed_by && (
+                      <span className="hidden md:inline text-[11px] text-slate-400">
+                        by {item.performed_by}
+                      </span>
+                    )}
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{item.time}</span>
+                    </div>
                   </div>
                 </div>
               );

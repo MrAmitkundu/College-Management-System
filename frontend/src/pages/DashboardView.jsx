@@ -25,14 +25,14 @@ import {
   Tooltip,
 } from 'recharts';
 
-import { activities } from '../data/mockData';
-
 import collegeImg from '../assets/college_image.jpeg';
 
 import {
   getDashboardOverview,
   getDashboardNotices,
 } from '../services/dashboardService';
+
+const ACTIVITIES_API_URL = 'http://127.0.0.1:8000/api/activities/?limit=4';
 
 export default function DashboardView({ onNavigate }) {
   const currentYear = new Date().getFullYear();
@@ -52,6 +52,10 @@ export default function DashboardView({ onNavigate }) {
   const [notices, setNotices] = useState([]);
   const [noticeLoading, setNoticeLoading] = useState(true);
   const [noticeError, setNoticeError] = useState('');
+
+  const [recentActivities, setRecentActivities] = useState([]);
+  const [activitiesLoading, setActivitiesLoading] = useState(true);
+  const [activitiesError, setActivitiesError] = useState('');
 
   // Fetch dashboard statistics and graph data.
   const fetchDashboardData = useCallback(async () => {
@@ -73,7 +77,6 @@ export default function DashboardView({ onNavigate }) {
     }
   }, [selectedYear]);
 
-  // Fetch dashboard data whenever the selected year changes.
   useEffect(() => {
     fetchDashboardData();
   }, [fetchDashboardData]);
@@ -101,6 +104,31 @@ export default function DashboardView({ onNavigate }) {
   useEffect(() => {
     fetchNotices();
   }, [fetchNotices]);
+
+  // Fetch recent activities from MySQL database via Django API.
+  const fetchRecentActivities = useCallback(async () => {
+    try {
+      setActivitiesLoading(true);
+      setActivitiesError('');
+
+      const response = await fetch(ACTIVITIES_API_URL);
+      if (!response.ok) {
+        throw new Error('Unable to load recent activities.');
+      }
+
+      const data = await response.json();
+      setRecentActivities(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Activities fetching error:', error);
+      setActivitiesError(error.message || 'Unable to load recent activities.');
+    } finally {
+      setActivitiesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRecentActivities();
+  }, [fetchRecentActivities]);
 
   // Format statistics.
   const formatNumber = (value) => {
@@ -792,24 +820,48 @@ export default function DashboardView({ onNavigate }) {
             </button>
           </div>
 
-          <div className="relative pl-4 space-y-3 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-blue-100">
-            {activities.slice(0, 4).map((item, index) => (
-              <div
-                key={index}
-                className="relative flex items-center justify-between gap-3"
+          {activitiesLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-4 rounded bg-slate-100 animate-pulse" />
+              ))}
+            </div>
+          ) : activitiesError ? (
+            <div className="text-center py-4">
+              <p className="text-xs text-slate-500">{activitiesError}</p>
+              <button
+                type="button"
+                onClick={fetchRecentActivities}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1464F6] hover:underline cursor-pointer"
               >
-                <span className="w-2.5 h-2.5 rounded-full bg-[#1464F6] ring-4 ring-white absolute -left-4" />
+                <RefreshCw className="w-3 h-3" />
+                Retry
+              </button>
+            </div>
+          ) : recentActivities.length === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-4">
+              No recent activities recorded yet.
+            </p>
+          ) : (
+            <div className="relative pl-4 space-y-3 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-blue-100">
+              {recentActivities.slice(0, 4).map((item, index) => (
+                <div
+                  key={item.activity_id ?? item.id ?? index}
+                  className="relative flex items-center justify-between gap-3"
+                >
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1464F6] ring-4 ring-white absolute -left-4" />
 
-                <p className="text-xs text-slate-700 truncate">
-                  {item.text}
-                </p>
+                  <p className="text-xs text-slate-700 truncate" title={item.text}>
+                    {item.text}
+                  </p>
 
-                <span className="text-[10px] text-slate-400 shrink-0">
-                  {item.time}
-                </span>
-              </div>
-            ))}
-          </div>
+                  <span className="text-[10px] text-slate-400 shrink-0">
+                    {item.time}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 from django.db import models
 
+
 # Create your models here.
 class Student(models.Model):
     student_id = models.CharField(primary_key=True, max_length=20)
@@ -38,8 +39,7 @@ class Faculty(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'faculty'    
-
+        db_table = 'faculty'
 
 
 class Examination(models.Model):
@@ -53,8 +53,7 @@ class Examination(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'examination' 
-
+        db_table = 'examination'
 
 
 class Notice(models.Model):
@@ -67,3 +66,16 @@ class Notice(models.Model):
     class Meta:
         managed = False
         db_table = 'notice'
+
+
+class RecentActivity(models.Model):
+    activity_id = models.AutoField(primary_key=True)
+    text = models.CharField(max_length=255)
+    category = models.CharField(max_length=20, default='General')
+    performed_by = models.CharField(max_length=100, blank=True, null=True)
+    reference_id = models.CharField(max_length=50, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = 'recent_activities'
