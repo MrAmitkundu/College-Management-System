@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 
 import {
@@ -785,7 +784,7 @@ export default function DashboardView({ onNavigate }) {
 
             <button
               type="button"
-              onClick={() => onNavigate('Reports')}
+              onClick={() => onNavigate('Activities')}
               className="text-xs font-semibold text-[#1464F6] hover:underline flex items-center gap-1 cursor-pointer"
             >
               View All
@@ -794,7 +793,7 @@ export default function DashboardView({ onNavigate }) {
           </div>
 
           <div className="relative pl-4 space-y-3 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-blue-100">
-            {activities.map((item, index) => (
+            {activities.slice(0, 4).map((item, index) => (
               <div
                 key={index}
                 className="relative flex items-center justify-between gap-3"
