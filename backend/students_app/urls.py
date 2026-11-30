@@ -2,6 +2,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Authentication API
+    path("auth/login/", views.auth_login, name="auth-login"),
+
     # Student API
     path("student/", views.student_list, name="student-list"),
     path("departments/", views.department_list, name="department-list"),
@@ -12,13 +15,23 @@ urlpatterns = [
 
     # Faculty API
     path("faculty/", views.faculty_list, name="faculty-list"),
+    path("faculty/<str:faculty_id>/edit/", views.edit_faculty, name="faculty-edit"),
+
+    # Transaction API
+    path("transaction/", views.transaction_list, name="transaction-list"),
+    path("transaction/<str:txn_id>/", views.transaction_detail, name="transaction-detail"),
+    path("transaction/<str:txn_id>/approve/", views.approve_transaction, name="transaction-approve"),
 
     # Examination API
     path("examination/", views.examination_list, name="examination-list"),
+    path("examination/<str:exam_id>/", views.examination_detail, name="examination-detail"),
 
     # Notice API
     path("notice/", views.notice_list, name="notice-list"),
     path("notice/<int:notice_id>/", views.notice_detail, name="notice-detail"),
+
+    # Recent Activities API
+    path("activities/", views.activity_list, name="activity-list"),
 
     # Dashboard Overview API
     path(
@@ -26,4 +39,17 @@ urlpatterns = [
         views.dashboard_overview,
         name="dashboard-overview"
     ),
+
+    # Academic Details (Marks & Internships) API
+    path("academics/metadata/", views.academic_metadata, name="academic-metadata"),
+    path("academics/marks/", views.student_marks_list_create, name="student-marks-list-create"),
+    path("academics/marks/<int:marks_id>/", views.student_marks_detail, name="student-marks-detail"),
+    path("academics/internships/", views.student_internship_list_create, name="student-internship-list-create"),
+    path("academics/internships/<int:internship_id>/", views.student_internship_detail, name="student-internship-detail"),
+
+    # Attendance API
+    path("attendance/sessions/", views.attendance_sessions_view, name="attendance-sessions"),
+    path("attendance/sessions/<int:session_id>/records/", views.attendance_session_records, name="attendance-session-records"),
+    path("attendance/sessions/<int:session_id>/update/", views.attendance_session_update_records, name="attendance-session-update"),
+    path("attendance/summary/", views.attendance_summary, name="attendance-summary"),
 ]

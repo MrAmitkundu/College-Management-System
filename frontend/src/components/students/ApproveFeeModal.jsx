@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
 
+const parseSemNumber = (semValue, fallback = 1) => {
+  const match = String(semValue || '').match(/(\d+)/);
+  return match ? parseInt(match[1], 10) : fallback;
+};
+
+const formatOrdinal = (num) => {
+  const n = Math.max(1, Math.min(8, Number(num) || 1));
+  if (n === 1) return '1st';
+  if (n === 2) return '2nd';
+  if (n === 3) return '3rd';
+  return `${n}th`;
+};
+
 export default function ApproveFeeModal({
   student,
   onClose,
@@ -8,10 +21,16 @@ export default function ApproveFeeModal({
 }) {
   const [transactionId, setTransactionId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [canRevert, setCanRevert] = useState(false);
+  const [showRevertOption, setShowRevertOption] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const isPromotedStudent = Boolean(student?.can_revert);
+  const currentSemNum = parseSemNumber(student?.semester, 1);
+  const admissionSemNum = parseSemNumber(student?.admision_sem, 1);
+
+  // Student can go back only if their current semester is strictly higher than admision_sem
+  const canGoBackToPrevSem =
+    Boolean(student?.can_revert) || currentSemNum > admissionSemNum;
+  const previousSemLabel = formatOrdinal(currentSemNum - 1);
 
   const handleApprove = async (e) => {
     e.preventDefault();
@@ -19,7 +38,7 @@ export default function ApproveFeeModal({
 
     setLoading(true);
     setErrorMsg('');
-    setCanRevert(false);
+    setShowRevertOption(false);
 
     try {
       const result = await onApprove?.(student, transactionId.trim());
@@ -30,18 +49,18 @@ export default function ApproveFeeModal({
           result?.reason ||
             'Unable to approve payment. Transaction verification failed.'
         );
-        setCanRevert(isPromotedStudent);
+        setShowRevertOption(canGoBackToPrevSem);
       }
     } catch (err) {
       setErrorMsg(err?.message || 'Verification failed.');
-      setCanRevert(isPromotedStudent);
+      setShowRevertOption(canGoBackToPrevSem);
     } finally {
       setLoading(false);
     }
   };
 
   const handleRevert = async () => {
-    if (!isPromotedStudent) return;
+    if (!canGoBackToPrevSem) return;
     setLoading(true);
     setErrorMsg('');
     try {
@@ -62,7 +81,7 @@ export default function ApproveFeeModal({
         </h3>
         <p className="mt-1 text-xs text-slate-500">
           Student: <span className="font-semibold">{student.student_name}</span>{' '}
-          (Semester {student.semester})
+          (Current: {student.semester} | Admitted: {student.admision_sem || '1st'})
         </p>
 
         <form onSubmit={handleApprove} className="mt-4 space-y-3 text-sm">
@@ -83,18 +102,18 @@ export default function ApproveFeeModal({
           {errorMsg && (
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
               <p className="font-semibold">{errorMsg}</p>
-              {canRevert ? (
+              {showRevertOption ? (
                 <button
                   type="button"
                   onClick={handleRevert}
                   disabled={loading}
                   className="mt-2.5 rounded-md bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
                 >
-                  Revert to Previous Semester &amp; Set Active
+                  Revert to {previousSemLabel} Semester &amp; Set Active
                 </button>
               ) : (
                 <p className="mt-1.5 text-[11px] text-red-600">
-                  This is a newly admitted student record, so semester revert is not available. Please enter a valid transaction ID to activate.
+                  You are a newly admitted student ({student.admision_sem || student.semester} semester), so going back to a previous semester is not allowed. Please enter a valid transaction ID to activate.
                 </p>
               )}
             </div>

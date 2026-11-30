@@ -25,20 +25,16 @@ import {
   Tooltip,
 } from 'recharts';
 
-import { activities } from '../data/mockData';
-
 import collegeImg from '../assets/college_image.jpeg';
 
 import {
-  getDashboardOverview,
   getDashboardNotices,
 } from '../services/dashboardService';
 
+const OVERVIEW_API_URL = 'http://127.0.0.1:8000/api/dashboard/overview/';
+const ACTIVITIES_API_URL = 'http://127.0.0.1:8000/api/activities/?limit=4';
+
 export default function DashboardView({ onNavigate }) {
-  const currentYear = new Date().getFullYear();
-
-  const [selectedYear, setSelectedYear] = useState(currentYear);
-
   const [dashboardData, setDashboardData] = useState({
     totalStudents: 0,
     totalFaculty: 0,
@@ -53,15 +49,33 @@ export default function DashboardView({ onNavigate }) {
   const [noticeLoading, setNoticeLoading] = useState(true);
   const [noticeError, setNoticeError] = useState('');
 
-  // Fetch dashboard statistics and graph data.
+  const [recentActivities, setRecentActivities] = useState([]);
+  const [activitiesLoading, setActivitiesLoading] = useState(true);
+  const [activitiesError, setActivitiesError] = useState('');
+
+  // Fetch live dashboard statistics and all-sessions graph data directly from Django API.
   const fetchDashboardData = useCallback(async () => {
     try {
       setDashboardLoading(true);
       setDashboardError('');
 
-      const data = await getDashboardOverview(selectedYear);
+      const response = await fetch(OVERVIEW_API_URL);
+      if (!response.ok) {
+        throw new Error('Unable to load dashboard overview data.');
+      }
 
-      setDashboardData(data);
+      const data = await response.json();
+
+      setDashboardData({
+        totalStudents: Number(data.total_students ?? data.totalStudents ?? 0),
+        totalFaculty: Number(data.total_faculty ?? data.totalFaculty ?? 0),
+        totalTransactions: Number(data.total_transactions ?? data.totalTransactions ?? 0),
+        monthlyData: Array.isArray(data.monthly_data)
+          ? data.monthly_data
+          : Array.isArray(data.monthlyData)
+            ? data.monthlyData
+            : [],
+      });
     } catch (error) {
       console.error('Dashboard API error:', error);
 
@@ -71,9 +85,8 @@ export default function DashboardView({ onNavigate }) {
     } finally {
       setDashboardLoading(false);
     }
-  }, [selectedYear]);
+  }, []);
 
-  // Fetch dashboard data whenever the selected year changes.
   useEffect(() => {
     fetchDashboardData();
   }, [fetchDashboardData]);
@@ -101,6 +114,31 @@ export default function DashboardView({ onNavigate }) {
   useEffect(() => {
     fetchNotices();
   }, [fetchNotices]);
+
+  // Fetch recent activities from MySQL database via Django API.
+  const fetchRecentActivities = useCallback(async () => {
+    try {
+      setActivitiesLoading(true);
+      setActivitiesError('');
+
+      const response = await fetch(ACTIVITIES_API_URL);
+      if (!response.ok) {
+        throw new Error('Unable to load recent activities.');
+      }
+
+      const data = await response.json();
+      setRecentActivities(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Activities fetching error:', error);
+      setActivitiesError(error.message || 'Unable to load recent activities.');
+    } finally {
+      setActivitiesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRecentActivities();
+  }, [fetchRecentActivities]);
 
   // Format statistics.
   const formatNumber = (value) => {
@@ -351,17 +389,9 @@ export default function DashboardView({ onNavigate }) {
               </h3>
             </div>
 
-            <select
-              value={selectedYear}
-              onChange={(event) =>
-                setSelectedYear(Number(event.target.value))
-              }
-              className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none"
-            >
-              <option value={currentYear}>This Year</option>
-
-              <option value={currentYear - 1}>Last Year</option>
-            </select>
+            <span className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+              All Sessions (6-Month Intervals)
+            </span>
           </div>
 
           <div className="flex items-center justify-end gap-4 text-xs font-medium text-slate-600 mb-2 shrink-0">
@@ -383,7 +413,7 @@ export default function DashboardView({ onNavigate }) {
               </div>
             ) : dashboardData.monthlyData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-xs text-slate-400">
-                No graph data available for {selectedYear}.
+                No session graph data available.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -391,7 +421,7 @@ export default function DashboardView({ onNavigate }) {
                   data={dashboardData.monthlyData}
                   margin={{
                     top: 8,
-                    right: 8,
+                    right: 12,
                     left: -20,
                     bottom: 0,
                   }}
@@ -448,6 +478,8 @@ export default function DashboardView({ onNavigate }) {
                     dataKey="month"
                     axisLine={false}
                     tickLine={false}
+                    interval="preserveStartEnd"
+                    minTickGap={16}
                     tick={{
                       fontSize: 10,
                       fill: '#64748B',
@@ -792,24 +824,48 @@ export default function DashboardView({ onNavigate }) {
             </button>
           </div>
 
-          <div className="relative pl-4 space-y-3 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-blue-100">
-            {activities.slice(0, 4).map((item, index) => (
-              <div
-                key={index}
-                className="relative flex items-center justify-between gap-3"
+          {activitiesLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-4 rounded bg-slate-100 animate-pulse" />
+              ))}
+            </div>
+          ) : activitiesError ? (
+            <div className="text-center py-4">
+              <p className="text-xs text-slate-500">{activitiesError}</p>
+              <button
+                type="button"
+                onClick={fetchRecentActivities}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1464F6] hover:underline cursor-pointer"
               >
-                <span className="w-2.5 h-2.5 rounded-full bg-[#1464F6] ring-4 ring-white absolute -left-4" />
+                <RefreshCw className="w-3 h-3" />
+                Retry
+              </button>
+            </div>
+          ) : recentActivities.length === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-4">
+              No recent activities recorded yet.
+            </p>
+          ) : (
+            <div className="relative pl-4 space-y-3 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-blue-100">
+              {recentActivities.slice(0, 4).map((item, index) => (
+                <div
+                  key={item.activity_id ?? item.id ?? index}
+                  className="relative flex items-center justify-between gap-3"
+                >
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1464F6] ring-4 ring-white absolute -left-4" />
 
-                <p className="text-xs text-slate-700 truncate">
-                  {item.text}
-                </p>
+                  <p className="text-xs text-slate-700 truncate" title={item.text}>
+                    {item.text}
+                  </p>
 
-                <span className="text-[10px] text-slate-400 shrink-0">
-                  {item.time}
-                </span>
-              </div>
-            ))}
-          </div>
+                  <span className="text-[10px] text-slate-400 shrink-0">
+                    {item.time}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
