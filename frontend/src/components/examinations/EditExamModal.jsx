@@ -9,6 +9,7 @@ export default function EditExamModal({
   isOpen,
   exam,
   departments = [],
+  lockedDepartment = '',
   onClose,
   onEditExam,
 }) {
@@ -27,7 +28,7 @@ export default function EditExamModal({
   useEffect(() => {
     if (isOpen && exam) {
       setFormData({
-        department: exam.department || '',
+        department: lockedDepartment || exam.department || '',
         subject: exam.subject || '',
         semester: String(exam.semester || '1'),
         date: exam.date || '',
@@ -36,10 +37,15 @@ export default function EditExamModal({
       });
       setError('');
     }
-  }, [isOpen, exam]);
+  }, [isOpen, exam, lockedDepartment]);
 
   useEffect(() => {
     if (!isOpen) return;
+
+    if (lockedDepartment) {
+      setAvailableDepartments([lockedDepartment]);
+      return;
+    }
 
     let isMounted = true;
     fetch(`${API_BASE_URL}/departments/`)
@@ -47,21 +53,25 @@ export default function EditExamModal({
       .then((data) => {
         if (!isMounted) return;
         const merged = Array.from(
-          new Set([
-            ...(Array.isArray(data) ? data : []),
-            ...departments.filter((d) => d && d !== 'All'),
-            exam?.department,
-          ].filter(Boolean))
+          new Set(
+            [
+              ...(Array.isArray(data) ? data : []),
+              ...departments.filter((d) => d && d !== 'All'),
+              exam?.department,
+            ].filter(Boolean)
+          )
         ).sort((a, b) => a.localeCompare(b));
         setAvailableDepartments(merged);
       })
       .catch(() => {
         if (!isMounted) return;
         const fallback = Array.from(
-          new Set([
-            ...departments.filter((d) => d && d !== 'All'),
-            exam?.department,
-          ].filter(Boolean))
+          new Set(
+            [
+              ...departments.filter((d) => d && d !== 'All'),
+              exam?.department,
+            ].filter(Boolean)
+          )
         ).sort((a, b) => a.localeCompare(b));
         setAvailableDepartments(fallback);
       });
@@ -69,7 +79,7 @@ export default function EditExamModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, departments, exam]);
+  }, [isOpen, departments, exam, lockedDepartment]);
 
   if (!isOpen || !exam) return null;
 
@@ -85,7 +95,9 @@ export default function EditExamModal({
     e.preventDefault();
     setError('');
 
-    if (!formData.department.trim()) {
+    const effectiveDept = lockedDepartment || formData.department.trim();
+
+    if (!effectiveDept) {
       setError('Department is required.');
       return;
     }
@@ -109,7 +121,7 @@ export default function EditExamModal({
     setSubmitting(true);
     try {
       await onEditExam(exam.exam_id, {
-        department: formData.department.trim(),
+        department: effectiveDept,
         subject: formData.subject.trim(),
         semester: Number(formData.semester),
         date: formData.date,
@@ -210,11 +222,12 @@ export default function EditExamModal({
                 type="text"
                 name="department"
                 list="edit-exam-departments"
-                value={formData.department}
+                value={lockedDepartment || formData.department}
                 onChange={handleChange}
+                disabled={Boolean(lockedDepartment)}
                 required
                 placeholder="Select department"
-                className="w-full px-3.5 py-2.5 text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1464F6] focus:ring-2 focus:ring-blue-500/15"
+                className="w-full px-3.5 py-2.5 text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1464F6] focus:ring-2 focus:ring-blue-500/15 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
               />
               <datalist id="edit-exam-departments">
                 {availableDepartments.map((dept) => (

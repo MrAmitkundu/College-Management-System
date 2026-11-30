@@ -12,6 +12,9 @@ import {
   Activity,
   AlertCircle,
   RefreshCw,
+  BookOpen,
+  ClipboardCheck,
+  UserCheck,
 } from 'lucide-react';
 
 const ACTIVITIES_API_URL = 'http://127.0.0.1:8000/api/activities/';
@@ -50,6 +53,12 @@ export default function ActivitiesView({ onNavigate }) {
   const getActivityCategory = (item) => {
     if (item.category) return item.category;
     const text = String(item.text || '').toLowerCase();
+    if (text.includes('attendance') || text.includes('session')) {
+      return 'Attendance';
+    }
+    if (text.includes('marks') || text.includes('internship') || text.includes('academic')) {
+      return 'Academics';
+    }
     if (text.includes('student') || text.includes('admission') || text.includes('enrolled')) {
       return 'Students';
     }
@@ -76,11 +85,29 @@ export default function ActivitiesView({ onNavigate }) {
           style: 'bg-blue-50 text-blue-600 border-blue-100',
           dot: 'bg-blue-600',
         };
+      case 'Faculty':
+        return {
+          icon: UserCheck,
+          style: 'bg-cyan-50 text-cyan-700 border-cyan-100',
+          dot: 'bg-cyan-600',
+        };
       case 'Transactions':
         return {
           icon: CreditCard,
           style: 'bg-amber-50 text-amber-600 border-amber-100',
           dot: 'bg-amber-500',
+        };
+      case 'Academics':
+        return {
+          icon: BookOpen,
+          style: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+          dot: 'bg-indigo-600',
+        };
+      case 'Attendance':
+        return {
+          icon: ClipboardCheck,
+          style: 'bg-teal-50 text-teal-600 border-teal-100',
+          dot: 'bg-teal-600',
         };
       case 'Notices':
         return {
@@ -114,10 +141,12 @@ export default function ActivitiesView({ onNavigate }) {
   const categories = [
     'All',
     'Students',
+    'Faculty',
     'Transactions',
+    'Academics',
+    'Attendance',
     'Notices',
     'Examinations',
-    'Faculty',
     'General',
   ];
 

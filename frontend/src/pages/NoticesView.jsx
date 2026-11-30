@@ -7,7 +7,9 @@ import useFetchData from '../hooks/useFetchData';
 
 const API_URL = 'http://127.0.0.1:8000/api/notice/';
 
-export default function NoticesView() {
+export default function NoticesView({ currentUser }) {
+  const isStudent = currentUser?.role === 'student';
+
   const {
     data: apiNotices,
     loading,
@@ -42,6 +44,8 @@ export default function NoticesView() {
 
   // Publish notice to Django (single POST request, then refetch).
   const handlePublishNotice = async (newNoticeData) => {
+    if (isStudent) return;
+
     setActionError('');
 
     const response = await fetch(API_URL, {
@@ -70,6 +74,8 @@ export default function NoticesView() {
 
   // Delete notice using its database ID.
   const handleDeleteNotice = async (noticeId) => {
+    if (isStudent) return;
+
     if (!noticeId) {
       setActionError('Notice ID is missing.');
       return;
@@ -111,18 +117,20 @@ export default function NoticesView() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2 text-xs font-semibold text-white bg-[#1464F6] hover:bg-blue-700 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Post New Notice
-        </button>
+        {!isStudent && (
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="px-4 py-2 text-xs font-semibold text-white bg-[#1464F6] hover:bg-blue-700 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Post New Notice
+          </button>
+        )}
       </div>
 
       {/* API action error */}
-      {actionError && (
+      {actionError && !isStudent && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
           {actionError}
         </div>
@@ -134,16 +142,19 @@ export default function NoticesView() {
         loading={loading}
         error={error}
         onRetry={fetchNotices}
-        onDeleteNotice={handleDeleteNotice}
-        onOpenModal={() => setIsModalOpen(true)}
+        onDeleteNotice={!isStudent ? handleDeleteNotice : undefined}
+        onOpenModal={!isStudent ? () => setIsModalOpen(true) : undefined}
+        canManage={!isStudent}
       />
 
       {/* Modal */}
-      <PostNoticeModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onPublishNotice={handlePublishNotice}
-      />
+      {!isStudent && (
+        <PostNoticeModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onPublishNotice={handlePublishNotice}
+        />
+      )}
     </div>
   );
 }
