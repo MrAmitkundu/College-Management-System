@@ -28,17 +28,13 @@ import {
 import collegeImg from '../assets/college_image.jpeg';
 
 import {
-  getDashboardOverview,
   getDashboardNotices,
 } from '../services/dashboardService';
 
+const OVERVIEW_API_URL = 'http://127.0.0.1:8000/api/dashboard/overview/';
 const ACTIVITIES_API_URL = 'http://127.0.0.1:8000/api/activities/?limit=4';
 
 export default function DashboardView({ onNavigate }) {
-  const currentYear = new Date().getFullYear();
-
-  const [selectedYear, setSelectedYear] = useState(currentYear);
-
   const [dashboardData, setDashboardData] = useState({
     totalStudents: 0,
     totalFaculty: 0,
@@ -57,15 +53,29 @@ export default function DashboardView({ onNavigate }) {
   const [activitiesLoading, setActivitiesLoading] = useState(true);
   const [activitiesError, setActivitiesError] = useState('');
 
-  // Fetch dashboard statistics and graph data.
+  // Fetch live dashboard statistics and all-sessions graph data directly from Django API.
   const fetchDashboardData = useCallback(async () => {
     try {
       setDashboardLoading(true);
       setDashboardError('');
 
-      const data = await getDashboardOverview(selectedYear);
+      const response = await fetch(OVERVIEW_API_URL);
+      if (!response.ok) {
+        throw new Error('Unable to load dashboard overview data.');
+      }
 
-      setDashboardData(data);
+      const data = await response.json();
+
+      setDashboardData({
+        totalStudents: Number(data.total_students ?? data.totalStudents ?? 0),
+        totalFaculty: Number(data.total_faculty ?? data.totalFaculty ?? 0),
+        totalTransactions: Number(data.total_transactions ?? data.totalTransactions ?? 0),
+        monthlyData: Array.isArray(data.monthly_data)
+          ? data.monthly_data
+          : Array.isArray(data.monthlyData)
+            ? data.monthlyData
+            : [],
+      });
     } catch (error) {
       console.error('Dashboard API error:', error);
 
@@ -75,7 +85,7 @@ export default function DashboardView({ onNavigate }) {
     } finally {
       setDashboardLoading(false);
     }
-  }, [selectedYear]);
+  }, []);
 
   useEffect(() => {
     fetchDashboardData();
@@ -379,17 +389,9 @@ export default function DashboardView({ onNavigate }) {
               </h3>
             </div>
 
-            <select
-              value={selectedYear}
-              onChange={(event) =>
-                setSelectedYear(Number(event.target.value))
-              }
-              className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none"
-            >
-              <option value={currentYear}>This Year</option>
-
-              <option value={currentYear - 1}>Last Year</option>
-            </select>
+            <span className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+              All Sessions (6-Month Intervals)
+            </span>
           </div>
 
           <div className="flex items-center justify-end gap-4 text-xs font-medium text-slate-600 mb-2 shrink-0">
@@ -411,7 +413,7 @@ export default function DashboardView({ onNavigate }) {
               </div>
             ) : dashboardData.monthlyData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-xs text-slate-400">
-                No graph data available for {selectedYear}.
+                No session graph data available.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -419,7 +421,7 @@ export default function DashboardView({ onNavigate }) {
                   data={dashboardData.monthlyData}
                   margin={{
                     top: 8,
-                    right: 8,
+                    right: 12,
                     left: -20,
                     bottom: 0,
                   }}
@@ -476,6 +478,8 @@ export default function DashboardView({ onNavigate }) {
                     dataKey="month"
                     axisLine={false}
                     tickLine={false}
+                    interval="preserveStartEnd"
+                    minTickGap={16}
                     tick={{
                       fontSize: 10,
                       fill: '#64748B',

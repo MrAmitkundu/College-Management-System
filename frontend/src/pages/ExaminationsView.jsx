@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 
 import ExamCardGrid from '../components/examinations/ExamCardGrid';
 import ScheduleExamModal from '../components/examinations/ScheduleExamModal';
+import EditExamModal from '../components/examinations/EditExamModal';
 import useFetchData from '../hooks/useFetchData';
 
 const API_URL = 'http://127.0.0.1:8000/api/examination/';
@@ -25,6 +26,8 @@ export default function ExaminationsView() {
 
   const [selectedDept, setSelectedDept] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingExam, setEditingExam] = useState(null);
+  const [actionError, setActionError] = useState('');
 
   // Refresh server-calculated statuses regularly so cards change from
   // Scheduled -> On Going -> Exam Finished without a manual page refresh.
@@ -59,6 +62,37 @@ export default function ExaminationsView() {
     setSelectedDept('All');
   };
 
+  const handleEditExam = async (examId, updatedData) => {
+    const response = await fetch(`${API_URL}${encodeURIComponent(examId)}/`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedData),
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(getApiError(result, 'Unable to update the examination.'));
+    }
+
+    setActionError('');
+    await fetchExams();
+  };
+
+  const handleDeleteExam = async (examId) => {
+    setActionError('');
+    const response = await fetch(`${API_URL}${encodeURIComponent(examId)}/`, {
+      method: 'DELETE',
+    });
+
+    if (!response.ok && response.status !== 204) {
+      const result = await response.json().catch(() => ({}));
+      setActionError(getApiError(result, 'Unable to delete the examination.'));
+      return;
+    }
+
+    await fetchExams();
+  };
+
   const resetFilter = () => setSelectedDept('All');
 
   return (
@@ -85,18 +119,41 @@ export default function ExaminationsView() {
         </div>
       </div>
 
+      {actionError && (
+        <div className="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-600 flex items-center justify-between gap-3">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError('')}
+            className="text-red-700 font-semibold hover:underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <ExamCardGrid
         exams={filteredExams}
         loading={loading}
         error={error}
         onResetFilter={resetFilter}
         onRetry={fetchExams}
+        onEditExam={(exam) => setEditingExam(exam)}
+        onDeleteExam={handleDeleteExam}
       />
 
       <ScheduleExamModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onScheduleExam={handleScheduleExam}
+      />
+
+      <EditExamModal
+        isOpen={Boolean(editingExam)}
+        exam={editingExam}
+        departments={departments}
+        onClose={() => setEditingExam(null)}
+        onEditExam={handleEditExam}
       />
     </div>
   );

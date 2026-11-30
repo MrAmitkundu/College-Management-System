@@ -1,10 +1,10 @@
-
 import React, { useState, useMemo } from 'react';
 import { Filter, Plus } from 'lucide-react';
 
 import FacultyFilterBar from '../components/faculty/FacultyFilterBar';
 import FacultyGrid from '../components/faculty/FacultyGrid';
 import AddFacultyModal from '../components/faculty/AddFacultyModal';
+import EditFacultyModal from '../components/faculty/EditFacultyModal';
 
 import useFetchData from '../hooks/useFetchData';
 
@@ -26,6 +26,7 @@ export default function FacultyView() {
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedRole, setSelectedRole] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingFaculty, setEditingFaculty] = useState(null);
 
   // Faculty records are stored in the database; do not maintain a local-only copy.
   const allFaculty = faculty;
@@ -84,6 +85,11 @@ export default function FacultyView() {
 
   // The modal posts to Django. Refresh the database list after a successful save.
   const handleAddFaculty = async () => {
+    await fetchFaculty();
+  };
+
+  // Refresh the database list after editing a faculty record.
+  const handleEditSuccess = async () => {
     await fetchFaculty();
   };
 
@@ -174,6 +180,7 @@ export default function FacultyView() {
         error={error}
         onResetFilters={resetFilters}
         onRetry={fetchFaculty}
+        onEditFaculty={(fac) => setEditingFaculty(fac)}
       />
 
       {/* Add Faculty Modal */}
@@ -181,6 +188,15 @@ export default function FacultyView() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAddFaculty={handleAddFaculty}
+      />
+
+      {/* Edit Faculty Modal */}
+      <EditFacultyModal
+        isOpen={Boolean(editingFaculty)}
+        faculty={editingFaculty}
+        departments={departments}
+        onClose={() => setEditingFaculty(null)}
+        onSuccess={handleEditSuccess}
       />
 
     </div>
