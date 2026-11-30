@@ -1,10 +1,12 @@
 import React from 'react';
-
 import {
   Home,
+  User,
   Users,
   UserCheck,
   ArrowLeftRight,
+  BookOpen,
+  CalendarCheck,
   FileCheck,
   Bell,
   BarChart2,
@@ -15,23 +17,31 @@ import {
 
 import collegeLogo from '../assets/logo.png';
 
-const navItems = [
-  { name: 'Dashboard', icon: Home },
-  { name: 'Students', icon: Users },
-  { name: 'Faculty', icon: UserCheck },
-  { name: 'Transactions', icon: ArrowLeftRight },
-  { name: 'Examinations', icon: FileCheck },
-  { name: 'Notices', icon: Bell },
-  { name: 'Reports', icon: BarChart2 },
-  { name: 'AI Analytics', icon: BrainCircuit },
-  { name: 'Settings', icon: Settings },
+const allNavItems = [
+  { name: 'Dashboard', icon: Home, roles: ['admin', 'faculty'] },
+  { name: 'My Profile', icon: User, roles: ['student'] },
+  { name: 'Students', icon: Users, roles: ['admin', 'faculty'] },
+  { name: 'Faculty', icon: UserCheck, roles: ['admin'] },
+  { name: 'Transactions', icon: ArrowLeftRight, roles: ['admin'] },
+  { name: 'Academics', icon: BookOpen, roles: ['admin', 'faculty', 'student'] },
+  { name: 'Attendance', icon: CalendarCheck, roles: ['faculty', 'student'] },
+  { name: 'Examinations', icon: FileCheck, roles: ['admin', 'faculty', 'student'] },
+  { name: 'Notices', icon: Bell, roles: ['admin', 'faculty', 'student'] },
+  { name: 'Reports', icon: BarChart2, roles: ['admin', 'faculty'] },
+  { name: 'AI Analytics', icon: BrainCircuit, roles: ['admin', 'faculty', 'student'] },
 ];
 
 export default function Sidebar({
   activeNav,
   setActiveNav,
   sidebarOpen,
+  userRole = 'admin',
+  onLogout,
 }) {
+  const visibleNavItems = allNavItems.filter((item) =>
+    item.roles.includes(userRole)
+  );
+
   return (
     <aside
       className={`
@@ -123,7 +133,7 @@ export default function Sidebar({
           custom-sidebar-scrollbar
         "
       >
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeNav === item.name;
 
@@ -169,7 +179,7 @@ export default function Sidebar({
         <button
           type="button"
           title={!sidebarOpen ? 'Logout' : undefined}
-          onClick={() => alert('Logged out!')}
+          onClick={onLogout}
           className={`
             w-full
             flex

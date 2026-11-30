@@ -2,6 +2,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Authentication API
+    path("auth/login/", views.auth_login, name="auth-login"),
+
     # Student API
     path("student/", views.student_list, name="student-list"),
     path("departments/", views.department_list, name="department-list"),
@@ -36,4 +39,17 @@ urlpatterns = [
         views.dashboard_overview,
         name="dashboard-overview"
     ),
+
+    # Academic Details (Marks & Internships) API
+    path("academics/metadata/", views.academic_metadata, name="academic-metadata"),
+    path("academics/marks/", views.student_marks_list_create, name="student-marks-list-create"),
+    path("academics/marks/<int:marks_id>/", views.student_marks_detail, name="student-marks-detail"),
+    path("academics/internships/", views.student_internship_list_create, name="student-internship-list-create"),
+    path("academics/internships/<int:internship_id>/", views.student_internship_detail, name="student-internship-detail"),
+
+    # Attendance API
+    path("attendance/sessions/", views.attendance_sessions_view, name="attendance-sessions"),
+    path("attendance/sessions/<int:session_id>/records/", views.attendance_session_records, name="attendance-session-records"),
+    path("attendance/sessions/<int:session_id>/update/", views.attendance_session_update_records, name="attendance-session-update"),
+    path("attendance/summary/", views.attendance_summary, name="attendance-summary"),
 ]

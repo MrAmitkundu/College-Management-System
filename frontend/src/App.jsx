@@ -1,24 +1,198 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
+import LoginView from './pages/LoginView';
+import StudentProfileView from './pages/StudentProfileView';
 import DashboardView from './pages/DashboardView';
 import StudentsView from './pages/StudentsView';
 import FacultyView from './pages/FacultyView';
 import TransactionsView from './pages/TransactionsView';
+import AcademicsView from './pages/AcademicsView';
+import AttendanceView from './pages/AttendanceView';
 import ExaminationsView from './pages/ExaminationsView';
 import NoticesView from './pages/NoticesView';
 import ReportsView from './pages/ReportsView';
 import AiAnalyticsView from './pages/AiAnalyticsView';
-import SettingsView from './pages/SettingsView';
 import ActivitiesView from './pages/ActivitiesView';
 
+const AUTH_STORAGE_KEY = 'bb_college_auth_user';
+
+if (typeof window !== 'undefined' && !window.__bbCollegeFetchWrapped) {
+  window.__bbCollegeFetchWrapped = true;
+  const originalFetch = window.fetch.bind(window);
+
+  window.fetch = (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input?.url || '';
+    const method = (
+      init?.method ||
+      (typeof input !== 'string' ? input?.method : 'GET') ||
+      'GET'
+    ).toUpperCase();
+
+    if (url.includes('/api/') && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      try {
+        const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+        const user = saved ? JSON.parse(saved) : null;
+
+        if (user) {
+          const headers = new Headers(
+            init.headers || (typeof input !== 'string' ? input.headers : undefined)
+          );
+          const actorName =
+            user.name ||
+            user.profile?.teacher_name ||
+            user.profile?.student_name ||
+            (user.role === 'admin' ? 'Admin' : '');
+          const actorRole = user.role || '';
+
+          if (actorName && !headers.has('X-Actor-Name')) {
+            headers.set('X-Actor-Name', actorName);
+          }
+          if (actorRole && !headers.has('X-Actor-Role')) {
+            headers.set('X-Actor-Role', actorRole);
+          }
+          if (user.id && !headers.has('X-Actor-Id')) {
+            headers.set('X-Actor-Id', String(user.id));
+          }
+
+          return originalFetch(input, { ...init, headers });
+        }
+      } catch {
+        // Ignore storage parse errors and proceed with original fetch
+      }
+    }
+
+    return originalFetch(input, init);
+  };
+}
+
+const ROLE_ALLOWED_NAVS = {
+  admin: [
+    'Dashboard',
+    'Students',
+    'Faculty',
+    'Transactions',
+    'Academics',
+    'Examinations',
+    'Notices',
+    'Reports',
+    'AI Analytics',
+    'Settings',
+    'Activities',
+  ],
+  faculty: [
+    'Dashboard',
+    'Students',
+    'Academics',
+    'Attendance',
+    'Examinations',
+    'Notices',
+    'Reports',
+    'AI Analytics',
+    'Activities',
+  ],
+  student: [
+    'My Profile',
+    'Academics',
+    'Attendance',
+    'Examinations',
+    'Notices',
+    'AI Analytics',
+  ],
+};
+
+const NAV_TO_PATH = {
+  Dashboard: '/dashboard',
+  'My Profile': '/profile',
+  Students: '/students',
+  Faculty: '/faculty',
+  Transactions: '/transactions',
+  Academics: '/academics',
+  Attendance: '/attendance',
+  Examinations: '/examinations',
+  Notices: '/notices',
+  Reports: '/reports',
+  'AI Analytics': '/ai-analytics',
+  Activities: '/activities',
+};
+
+const PATH_TO_NAV = Object.fromEntries(
+  Object.entries(NAV_TO_PATH).map(([nav, path]) => [path, nav])
+);
+
+const getDefaultNavForRole = (role) =>
+  role === 'student' ? 'My Profile' : 'Dashboard';
+
+const resolveAllowedNav = (pathname, role) => {
+  const allowed = ROLE_ALLOWED_NAVS[role] || [];
+  const normalized = pathname.replace(/\/+$/, '');
+  const matchedNav = PATH_TO_NAV[normalized];
+  if (matchedNav && allowed.includes(matchedNav)) {
+    return matchedNav;
+  }
+  return getDefaultNavForRole(role);
+};
+
 export default function App() {
-  const [activeNav, setActiveNav] = useState('Dashboard');
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [activeNav, setActiveNavState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+      const parsedUser = saved ? JSON.parse(saved) : null;
+      if (!parsedUser) return 'Dashboard';
+      return resolveAllowedNav(window.location.pathname, parsedUser.role);
+    } catch {
+      return 'Dashboard';
+    }
+  });
+
   // Auto-collapse sidebar on screens narrower than 1280px (covers 125%/150% scaled laptops)
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1280);
+
+  // Sync URL on initial load and whenever login state changes
+  useEffect(() => {
+    if (!currentUser) {
+      if (window.location.pathname !== '/login') {
+        window.history.replaceState({ page: 'login' }, '', '/login');
+      }
+      return;
+    }
+
+    const validNav = resolveAllowedNav(window.location.pathname, currentUser.role);
+    setActiveNavState(validNav);
+    const targetPath = NAV_TO_PATH[validNav];
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState({ nav: validNav }, '', targetPath);
+    }
+  }, [currentUser]);
+
+  // Sync state when user clicks browser Back / Forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      if (!currentUser) {
+        if (window.location.pathname !== '/login') {
+          window.history.replaceState({ page: 'login' }, '', '/login');
+        }
+        return;
+      }
+      const validNav = resolveAllowedNav(window.location.pathname, currentUser.role);
+      setActiveNavState(validNav);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [currentUser]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -30,13 +204,55 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Unified navigation handler enforcing role permissions
+  const handleNavigate = useCallback(
+    (nav) => {
+      if (!currentUser) return;
+      const allowed = ROLE_ALLOWED_NAVS[currentUser.role] || [];
+      const targetNav = allowed.includes(nav)
+        ? nav
+        : getDefaultNavForRole(currentUser.role);
+      const targetPath = NAV_TO_PATH[targetNav];
+
+      setActiveNavState(targetNav);
+
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ nav: targetNav }, '', targetPath);
+      }
+    },
+    [currentUser]
+  );
+
+  const handleLoginSuccess = (userPayload) => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userPayload));
+    setCurrentUser(userPayload);
+
+    const defaultNav = getDefaultNavForRole(userPayload.role);
+    setActiveNavState(defaultNav);
+    window.history.pushState({ nav: defaultNav }, '', NAV_TO_PATH[defaultNav]);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    setCurrentUser(null);
+    window.history.pushState({ page: 'login' }, '', '/login');
+  };
+
+  // Show Login Page if no user is authenticated
+  if (!currentUser) {
+    return <LoginView onLoginSuccess={handleLoginSuccess} />;
+  }
+
   const renderMainContent = () => {
     switch (activeNav) {
       case 'Dashboard':
-        return <DashboardView onNavigate={setActiveNav} />;
+        return <DashboardView onNavigate={handleNavigate} />;
+
+      case 'My Profile':
+        return <StudentProfileView student={currentUser.profile} />;
 
       case 'Students':
-        return <StudentsView />;
+        return <StudentsView currentUser={currentUser} />;
 
       case 'Faculty':
         return <FacultyView />;
@@ -44,11 +260,17 @@ export default function App() {
       case 'Transactions':
         return <TransactionsView />;
 
+      case 'Academics':
+        return <AcademicsView currentUser={currentUser} />;
+
+      case 'Attendance':
+        return <AttendanceView currentUser={currentUser} />;
+
       case 'Examinations':
-        return <ExaminationsView />;
+        return <ExaminationsView currentUser={currentUser} />;
 
       case 'Notices':
-        return <NoticesView />;
+        return <NoticesView currentUser={currentUser} />;
 
       case 'Reports':
         return <ReportsView />;
@@ -60,10 +282,14 @@ export default function App() {
         return <SettingsView />;
 
       case 'Activities':
-        return <ActivitiesView onNavigate={setActiveNav} />;
+        return <ActivitiesView onNavigate={handleNavigate} />;
 
       default:
-        return <DashboardView onNavigate={setActiveNav} />;
+        return currentUser.role === 'student' ? (
+          <StudentProfileView student={currentUser.profile} />
+        ) : (
+          <DashboardView onNavigate={handleNavigate} />
+        );
     }
   };
 
@@ -94,10 +320,12 @@ export default function App() {
       <Sidebar
         activeNav={activeNav}
         setActiveNav={(nav) => {
-          setActiveNav(nav);
+          handleNavigate(nav);
           if (window.innerWidth < 768) setSidebarOpen(false);
         }}
         sidebarOpen={sidebarOpen}
+        userRole={currentUser.role}
+        onLogout={handleLogout}
       />
 
       {/* Main Application Wrapper */}
@@ -119,7 +347,8 @@ export default function App() {
         <div className="shrink-0 w-full min-w-0">
           <Header
             onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-            onNavigate={setActiveNav}
+            onNavigate={handleNavigate}
+            currentUser={currentUser}
           />
         </div>
 
