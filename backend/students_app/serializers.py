@@ -4,8 +4,8 @@ from django.utils.timesince import timesince
 from rest_framework import serializers
 from .models import (
     Student,
-    Transaction,
     Faculty,
+    Transaction,
     Examination,
     Notice,
     RecentActivity,
@@ -33,17 +33,31 @@ class StudentSerializer(serializers.ModelSerializer):
         return bool(previous_semester)
 
 
-class TransactionSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Transaction
-        fields = '__all__'
-
-
 class FacultySerializer(serializers.ModelSerializer):
     class Meta:
         model = Faculty
         fields = '__all__'
         read_only_fields = ['faculty_id']
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    student_id = serializers.CharField(source='student.student_id', read_only=True, allow_null=True)
+
+    class Meta:
+        model = Transaction
+        fields = [
+            'txn_id',
+            'student_name',
+            'student',
+            'student_id',
+            'payment_type',
+            'semester',
+            'date',
+            'amount',
+            'payment_status',
+            'department',
+        ]
+        read_only_fields = ['txn_id', 'date']
 
 
 class ExaminationSerializer(serializers.ModelSerializer):

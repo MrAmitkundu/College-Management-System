@@ -12,9 +12,16 @@ urlpatterns = [
 
     # Faculty API
     path("faculty/", views.faculty_list, name="faculty-list"),
+    path("faculty/<str:faculty_id>/edit/", views.edit_faculty, name="faculty-edit"),
+
+    # Transaction API
+    path("transaction/", views.transaction_list, name="transaction-list"),
+    path("transaction/<str:txn_id>/", views.transaction_detail, name="transaction-detail"),
+    path("transaction/<str:txn_id>/approve/", views.approve_transaction, name="transaction-approve"),
 
     # Examination API
     path("examination/", views.examination_list, name="examination-list"),
+    path("examination/<str:exam_id>/", views.examination_detail, name="examination-detail"),
 
     # Notice API
     path("notice/", views.notice_list, name="notice-list"),

@@ -13,14 +13,7 @@ export default function Header({ onToggleSidebar, onNavigate }) {
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="relative w-full max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search students, books, or anything..."
-            className="w-full pl-10 pr-10 py-2 bg-[#F4F7FE] border border-slate-200/80 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white transition"
-          />
-        </div>
+
       </div>
 
       <div className="flex items-center gap-5">
