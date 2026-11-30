@@ -1,5 +1,6 @@
 from django.db import models
 
+
 # Create your models here.
 class Student(models.Model):
     student_id = models.CharField(primary_key=True, max_length=20)
@@ -11,21 +12,13 @@ class Student(models.Model):
     blood_group = models.CharField(max_length=5, blank=True, null=True)
     department = models.CharField(max_length=100, blank=True, null=True)
     semester = models.CharField(max_length=10, blank=True, null=True)
+    admision_sem = models.CharField(max_length=10, blank=True, null=True, default='1st')
     status = models.CharField(max_length=20, blank=True, null=True)
+    admission_date = models.DateField(blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'student'
-
-
-class Transaction(models.Model):
-    transaction_id = models.CharField(primary_key=True, max_length=50)
-    student_name = models.CharField(max_length=100)
-    transaction_date = models.DateField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'transaction'
 
 
 class Faculty(models.Model):
@@ -38,8 +31,23 @@ class Faculty(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'faculty'    
+        db_table = 'faculty'
 
+
+class Transaction(models.Model):
+    txn_id = models.CharField(primary_key=True, max_length=20)
+    student_name = models.CharField(max_length=100, blank=True, null=True)
+    student = models.ForeignKey('Student', models.DO_NOTHING, blank=True, null=True)
+    payment_type = models.CharField(max_length=50, blank=True, null=True)
+    semester = models.IntegerField(blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    payment_status = models.CharField(max_length=30, blank=True, null=True)
+    department = models.CharField(max_length=50, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'transaction'
 
 
 class Examination(models.Model):
@@ -53,8 +61,7 @@ class Examination(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'examination' 
-
+        db_table = 'examination'
 
 
 class Notice(models.Model):
@@ -67,3 +74,106 @@ class Notice(models.Model):
     class Meta:
         managed = False
         db_table = 'notice'
+
+
+class RecentActivity(models.Model):
+    activity_id = models.AutoField(primary_key=True)
+    text = models.CharField(max_length=255)
+    category = models.CharField(max_length=20, default='General')
+    performed_by = models.CharField(max_length=100, blank=True, null=True)
+    reference_id = models.CharField(max_length=50, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = 'recent_activities'
+
+
+class Semester(models.Model):
+    semester_id = models.AutoField(primary_key=True)
+    semester_number = models.IntegerField(unique=True)
+    semester_name = models.CharField(max_length=50)
+    academic_year = models.CharField(max_length=20)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = 'semester'
+
+
+class Subject(models.Model):
+    subject_id = models.AutoField(primary_key=True)
+    subject_code = models.CharField(max_length=30, unique=True)
+    subject_name = models.CharField(max_length=150)
+    department_name = models.CharField(max_length=100)
+    semester = models.ForeignKey(Semester, on_delete=models.CASCADE, db_column='semester_id')
+    credits = models.DecimalField(max_digits=4, decimal_places=2, default=0)
+
+    class Meta:
+        managed = False
+        db_table = 'subject'
+
+
+class StudentMarks(models.Model):
+    marks_id = models.BigAutoField(primary_key=True)
+    student = models.ForeignKey('Student', on_delete=models.CASCADE, db_column='student_id', to_field='student_id')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, db_column='subject_id')
+    semester = models.ForeignKey(Semester, on_delete=models.CASCADE, db_column='semester_id')
+    internal_marks = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    external_marks = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    practical_marks = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    total_marks = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    maximum_marks = models.DecimalField(max_digits=6, decimal_places=2, default=100)
+    grade = models.CharField(max_length=5, null=True, blank=True)
+    result_status = models.CharField(max_length=20, null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = 'student_marks'
+        unique_together = (('student', 'subject', 'semester'),)
+
+
+class AttendanceSession(models.Model):
+    attendance_session_id = models.BigAutoField(primary_key=True)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, db_column='subject_id')
+    session_date = models.DateField()
+    lecture_number = models.IntegerField(null=True, blank=True)
+    topic = models.CharField(max_length=255, null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = 'attendance_session'
+
+
+class AttendanceRecord(models.Model):
+    attendance_record_id = models.BigAutoField(primary_key=True)
+    student = models.ForeignKey('Student', on_delete=models.CASCADE, db_column='student_id', to_field='student_id')
+    attendance_session = models.ForeignKey(AttendanceSession, on_delete=models.CASCADE, db_column='attendance_session_id')
+    attendance_status = models.CharField(max_length=10, default='Present')
+    remarks = models.CharField(max_length=255, null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = 'attendance_record'
+        unique_together = (('attendance_session', 'student'),)
+
+
+class StudentInternship(models.Model):
+    internship_id = models.BigAutoField(primary_key=True)
+    student = models.ForeignKey('Student', on_delete=models.CASCADE, db_column='student_id', to_field='student_id')
+    company_name = models.CharField(max_length=150)
+    internship_title = models.CharField(max_length=150, null=True, blank=True)
+    internship_type = models.CharField(max_length=10, default='Unpaid')
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    stipend = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    location = models.CharField(max_length=150, null=True, blank=True)
+    internship_mode = models.CharField(max_length=10, null=True, blank=True)
+    description = models.TextField(null=True, blank=True)
+    certificate_status = models.CharField(max_length=30, default='Pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = 'student_internship'

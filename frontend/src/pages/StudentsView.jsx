@@ -1,36 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Filter, Plus } from 'lucide-react';
 
 import StudentFilterBar from '../components/students/StudentFilterBar';
 import StudentTable from '../components/students/StudentTable';
 import AddStudentModal from '../components/students/AddStudentModal';
 
-import useFetchData from "../hooks/useFetchData";
+import useFetchData from '../hooks/useFetchData';
 
-
-// Django API endpoint
 const API_URL = 'http://127.0.0.1:8000/api/student/';
 const DEPARTMENTS_API_URL = 'http://127.0.0.1:8000/api/departments/';
 
-export default function StudentsView() {
+export default function StudentsView({ currentUser }) {
+  const isFaculty = currentUser?.role === 'faculty';
+  const facultyDepartment = isFaculty
+    ? (currentUser?.profile?.department || '').trim()
+    : '';
+
+  const studentFetchUrl = useMemo(() => {
+    if (isFaculty && facultyDepartment) {
+      return `${API_URL}?department=${encodeURIComponent(facultyDepartment)}`;
+    }
+    return API_URL;
+  }, [isFaculty, facultyDepartment]);
 
   const {
-    data: students,
+    data: students = [],
     loading,
     error,
-    refetch: fetchStudents
-  } = useFetchData(API_URL);
+    refetch: fetchStudents,
+  } = useFetchData(studentFetchUrl);
 
-  // Existing UI states
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDept, setSelectedDept] = useState('All');
+  const [selectedDept, setSelectedDept] = useState(
+    isFaculty && facultyDepartment ? facultyDepartment : 'All'
+  );
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [departmentOptions, setDepartmentOptions] = useState([]);
 
-  // Department choices are loaded from distinct department values in the database.
-  React.useEffect(() => {
+  useEffect(() => {
+    if (isFaculty && facultyDepartment) {
+      setSelectedDept(facultyDepartment);
+      setDepartmentOptions([facultyDepartment]);
+      return;
+    }
+
     fetch(DEPARTMENTS_API_URL)
       .then((response) => {
         if (!response.ok) throw new Error('Unable to load departments');
@@ -38,11 +53,14 @@ export default function StudentsView() {
       })
       .then((data) => setDepartmentOptions(Array.isArray(data) ? data : []))
       .catch((err) => console.error('Department API error:', err));
-  }, []);
+  }, [isFaculty, facultyDepartment]);
 
-  const departments = ['All', ...departmentOptions];
+  const departments =
+    isFaculty && facultyDepartment
+      ? [facultyDepartment]
+      : ['All', ...departmentOptions];
 
-  // Search and department filtering
+  // Search, department, and status filtering
   const filteredStudents = students.filter((stu) => {
     const search = searchQuery.toLowerCase();
 
@@ -54,64 +72,96 @@ export default function StudentsView() {
         .toLowerCase()
         .includes(search);
 
+    const activeDeptFilter =
+      isFaculty && facultyDepartment ? facultyDepartment : selectedDept;
+
     const matchesDept =
-      selectedDept === 'All' || stu.department === selectedDept;
+      activeDeptFilter === 'All' ||
+      String(stu.department || '').toLowerCase() ===
+        activeDeptFilter.toLowerCase();
+
     const matchesStatus =
       selectedStatus === 'All' || stu.status === selectedStatus;
 
     return matchesSearch && matchesDept && matchesStatus;
   });
 
-  // Reset filters
   const resetFilters = () => {
     setSearchQuery('');
-    setSelectedDept('All');
+    setSelectedDept(
+      isFaculty && facultyDepartment ? facultyDepartment : 'All'
+    );
     setSelectedStatus('All');
   };
 
   const hasActiveFilters =
     searchQuery !== '' ||
-    selectedDept !== 'All' ||
+    (!isFaculty && selectedDept !== 'All') ||
     selectedStatus !== 'All';
 
-  // Create a student in MySQL through Django. The backend forces Pending Fee status.
   const handleAddStudent = async (studentData) => {
-    const response = await fetch(API_URL, {
+    const payload =
+      isFaculty && facultyDepartment
+        ? { ...studentData, department: facultyDepartment }
+        : studentData;
+
+    const postUrl =
+      isFaculty && facultyDepartment
+        ? `${API_URL}?department=${encodeURIComponent(facultyDepartment)}`
+        : API_URL;
+
+    const response = await fetch(postUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(studentData),
+      body: JSON.stringify(payload),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const message = data?.detail || Object.entries(data || {})
-        .map(([field, errors]) => `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`)
-        .join(' | ');
+      const message =
+        data?.detail ||
+        Object.entries(data || {})
+          .map(
+            ([field, errors]) =>
+              `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`
+          )
+          .join(' | ');
       throw new Error(message || 'Failed to add student.');
     }
     await fetchStudents();
     return data;
   };
 
-  // Save edited student details
   const handleSaveStudent = async (studentId, formData) => {
-    const res = await fetch(`${API_URL}${encodeURIComponent(studentId)}/edit/`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
-    });
+    const payload =
+      isFaculty && facultyDepartment
+        ? { ...formData, department: facultyDepartment }
+        : formData;
+
+    const res = await fetch(
+      `${API_URL}${encodeURIComponent(studentId)}/edit/`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data?.detail || JSON.stringify(data) || 'Failed to update student');
+      throw new Error(
+        data?.detail || JSON.stringify(data) || 'Failed to update student'
+      );
     }
     await fetchStudents();
   };
 
-  // Promote student to next semester (status -> Pending Fee)
   const handlePromoteStudent = async (student) => {
-    const res = await fetch(`${API_URL}${encodeURIComponent(student.student_id)}/promote/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    });
+    const res = await fetch(
+      `${API_URL}${encodeURIComponent(student.student_id)}/promote/`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data?.detail || 'Failed to promote student');
@@ -119,13 +169,15 @@ export default function StudentsView() {
     await fetchStudents();
   };
 
-  // Verify transaction ID and approve pending fee
   const handleApproveFee = async (student, transactionId) => {
-    const res = await fetch(`${API_URL}${encodeURIComponent(student.student_id)}/approve-fee/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transaction_id: transactionId }),
-    });
+    const res = await fetch(
+      `${API_URL}${encodeURIComponent(student.student_id)}/approve-fee/`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transaction_id: transactionId }),
+      }
+    );
     const data = await res.json();
     if (data?.ok) {
       await fetchStudents();
@@ -133,12 +185,14 @@ export default function StudentsView() {
     return data;
   };
 
-  // Revert student back to previous semester and set status Active
   const handleRevertPromotion = async (student) => {
-    const res = await fetch(`${API_URL}${encodeURIComponent(student.student_id)}/revert-semester/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    });
+    const res = await fetch(
+      `${API_URL}${encodeURIComponent(student.student_id)}/revert-semester/`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data?.detail || 'Failed to revert semester');
@@ -148,34 +202,39 @@ export default function StudentsView() {
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-xl font-bold text-slate-800">
-            Students Directory
-          </h2>
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl font-bold text-slate-800">
+              Students Directory
+            </h2>
+            {isFaculty && facultyDepartment && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#1464F6] border border-blue-200">
+                {facultyDepartment} Department
+              </span>
+            )}
+          </div>
 
           <p className="text-xs text-slate-500 mt-0.5">
-            Total No of students :  {filteredStudents.length}
+            Total No of students : {filteredStudents.length}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Filter button */}
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${showFilters || hasActiveFilters
-              ? 'bg-blue-50 text-[#1464F6] border border-blue-200'
-              : 'text-slate-600 bg-slate-100 hover:bg-slate-200'
-              }`}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${
+              showFilters || hasActiveFilters
+                ? 'bg-blue-50 text-[#1464F6] border border-blue-200'
+                : 'text-slate-600 bg-slate-100 hover:bg-slate-200'
+            }`}
           >
             <Filter className="w-4 h-4" />
             Filter
           </button>
 
-          {/* Refresh API */}
           <button
             type="button"
             onClick={fetchStudents}
@@ -185,7 +244,6 @@ export default function StudentsView() {
             {loading ? 'Loading...' : 'Refresh'}
           </button>
 
-          {/* Add student modal */}
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
@@ -209,6 +267,7 @@ export default function StudentsView() {
           departments={departments}
           onReset={resetFilters}
           hasActiveFilters={hasActiveFilters}
+          lockDepartment={isFaculty && Boolean(facultyDepartment)}
         />
       )}
 
@@ -229,6 +288,7 @@ export default function StudentsView() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         departments={departmentOptions}
+        lockedDepartment={isFaculty ? facultyDepartment : ''}
         onAddStudent={handleAddStudent}
       />
     </div>
