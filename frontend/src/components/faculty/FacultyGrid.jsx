@@ -1,14 +1,25 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/amit
 import React, { useState, useEffect } from 'react';
 
 import {
   Mail,
+<<<<<<< HEAD
+=======
+  Phone,
+>>>>>>> origin/amit
   Building2,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
   RefreshCw,
   Users,
+<<<<<<< HEAD
+=======
+  Pencil,
+>>>>>>> origin/amit
 } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 6;
@@ -19,6 +30,10 @@ export default function FacultyGrid({
   loading = false,
   error = '',
   onRetry,
+<<<<<<< HEAD
+=======
+  onEditFaculty,
+>>>>>>> origin/amit
 }) {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -196,11 +211,16 @@ export default function FacultyGrid({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {currentFaculty.map((fac) => (
           <div
+<<<<<<< HEAD
             key={fac.id}
+=======
+            key={fac.faculty_id || fac.id}
+>>>>>>> origin/amit
             className="p-5 rounded-xl border border-slate-200/80 bg-[#F4F7FE]/60 flex flex-col justify-between"
           >
             <div>
 
+<<<<<<< HEAD
               {/* Faculty ID and Designation */}
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#109E62] bg-emerald-50 px-2.5 py-1 rounded-full">
@@ -210,6 +230,32 @@ export default function FacultyGrid({
                 <span className="text-[11px] font-medium text-slate-500 truncate">
                   {fac.designation}
                 </span>
+=======
+              {/* Faculty ID, Designation, and Edit Button */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#109E62] bg-emerald-50 px-2.5 py-1 rounded-full shrink-0">
+                  {fac.faculty_id}
+                </span>
+
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-medium text-slate-500 truncate">
+                    {fac.designation}
+                  </span>
+
+                  {onEditFaculty && (
+                    <button
+                      type="button"
+                      onClick={() => onEditFaculty(fac)}
+                      title={`Edit ${fac.teacher_name}`}
+                      aria-label={`Edit ${fac.teacher_name}`}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 hover:border-emerald-300 hover:text-[#109E62] hover:bg-emerald-50/70 transition shrink-0 cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      Edit
+                    </button>
+                  )}
+                </div>
+>>>>>>> origin/amit
               </div>
 
               {/* Faculty Name */}
@@ -228,6 +274,7 @@ export default function FacultyGrid({
 
             </div>
 
+<<<<<<< HEAD
             {/* Email */}
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-200/70">
               <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -239,6 +286,28 @@ export default function FacultyGrid({
               >
                 {fac.email || 'No email available'}
               </a>
+=======
+            {/* Email & Phone */}
+            <div className="mt-4 pt-3 border-t border-slate-200/70 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+
+                <a
+                  href={fac.email ? `mailto:${fac.email}` : undefined}
+                  className="truncate"
+                  title={fac.email}
+                >
+                  {fac.email || 'No email available'}
+                </a>
+              </div>
+
+              {fac.phone_number && (
+                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">{fac.phone_number}</span>
+                </div>
+              )}
+>>>>>>> origin/amit
             </div>
 
           </div>
@@ -341,4 +410,8 @@ export default function FacultyGrid({
 
     </div>
   );
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/amit

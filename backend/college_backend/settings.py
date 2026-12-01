@@ -12,6 +12,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+<<<<<<< HEAD
+=======
+from corsheaders.defaults import default_headers
+
+>>>>>>> origin/amit
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -59,6 +64,16 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173",
 ]
 
+<<<<<<< HEAD
+=======
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    "x-actor-name",
+    "x-actor-role",
+    "x-actor-id",
+]
+
+>>>>>>> origin/amit
 ROOT_URLCONF = 'college_backend.urls'
 
 TEMPLATES = [
@@ -91,7 +106,11 @@ DATABASES = {
         "ENGINE": "django.db.backends.mysql",
         "NAME": "student_management",
         "USER": "root",
+<<<<<<< HEAD
         "PASSWORD": "souvik2006",
+=======
+        "PASSWORD": "Amit@2005.k",
+>>>>>>> origin/amit
         "HOST": "127.0.0.1",
         "PORT": "3306"
     }

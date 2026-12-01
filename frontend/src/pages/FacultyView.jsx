@@ -1,10 +1,17 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/amit
 import React, { useState, useMemo } from 'react';
 import { Filter, Plus } from 'lucide-react';
 
 import FacultyFilterBar from '../components/faculty/FacultyFilterBar';
 import FacultyGrid from '../components/faculty/FacultyGrid';
 import AddFacultyModal from '../components/faculty/AddFacultyModal';
+<<<<<<< HEAD
+=======
+import EditFacultyModal from '../components/faculty/EditFacultyModal';
+>>>>>>> origin/amit
 
 import useFetchData from '../hooks/useFetchData';
 
@@ -26,6 +33,10 @@ export default function FacultyView() {
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedRole, setSelectedRole] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
+<<<<<<< HEAD
+=======
+  const [editingFaculty, setEditingFaculty] = useState(null);
+>>>>>>> origin/amit
 
   // Faculty records are stored in the database; do not maintain a local-only copy.
   const allFaculty = faculty;
@@ -87,6 +98,14 @@ export default function FacultyView() {
     await fetchFaculty();
   };
 
+<<<<<<< HEAD
+=======
+  // Refresh the database list after editing a faculty record.
+  const handleEditSuccess = async () => {
+    await fetchFaculty();
+  };
+
+>>>>>>> origin/amit
   // Reset filters
   const resetFilters = () => {
     setSearchQuery('');
@@ -174,6 +193,10 @@ export default function FacultyView() {
         error={error}
         onResetFilters={resetFilters}
         onRetry={fetchFaculty}
+<<<<<<< HEAD
+=======
+        onEditFaculty={(fac) => setEditingFaculty(fac)}
+>>>>>>> origin/amit
       />
 
       {/* Add Faculty Modal */}
@@ -183,6 +206,21 @@ export default function FacultyView() {
         onAddFaculty={handleAddFaculty}
       />
 
+<<<<<<< HEAD
     </div>
   );
 }
+=======
+      {/* Edit Faculty Modal */}
+      <EditFacultyModal
+        isOpen={Boolean(editingFaculty)}
+        faculty={editingFaculty}
+        departments={departments}
+        onClose={() => setEditingFaculty(null)}
+        onSuccess={handleEditSuccess}
+      />
+
+    </div>
+  );
+}
+>>>>>>> origin/amit

@@ -1,2 +1,18 @@
+<<<<<<< HEAD
 ﻿# Large Machine Learning Model Files
 ai_ml/models/*.joblib
+=======
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+*.log
+.env
+db.sqlite3
+ai_ml/trained/*.pkl
+
+ai_ml/trained/*.pkl
+>>>>>>> origin/amit
