@@ -9,3 +9,5 @@ __pycache__/
 .env
 db.sqlite3
 ai_ml/trained/*.pkl
+
+ai_ml/trained/*.pkl
