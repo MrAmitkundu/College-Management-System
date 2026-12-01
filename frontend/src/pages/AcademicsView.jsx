@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { BookOpen, Briefcase, Plus, Search, Filter, ShieldCheck } from 'lucide-react';
+import { BookOpen, Briefcase, Award, Plus, Search, Filter, ShieldCheck } from 'lucide-react';
 
 import MarksTable from '../components/academics/MarksTable';
 import MarksModal from '../components/academics/MarksModal';
 import InternshipsGrid from '../components/academics/InternshipsGrid';
 import InternshipModal from '../components/academics/InternshipModal';
+import PlacementProfileGrid from '../components/academics/PlacementProfileGrid';
+import PlacementProfileModal from '../components/academics/PlacementProfileModal';
 
 const API_BASE = 'http://127.0.0.1:8000/api';
 
@@ -29,6 +31,7 @@ export default function AcademicsView({ currentUser }) {
 
   const [marksList, setMarksList] = useState([]);
   const [internshipsList, setInternshipsList] = useState([]);
+  const [placementProfilesList, setPlacementProfilesList] = useState([]);
 
   const [selectedSemester, setSelectedSemester] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('');
@@ -64,6 +67,17 @@ export default function AcademicsView({ currentUser }) {
     certificate_status: 'Pending',
   });
 
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [editingProfileId, setEditingProfileId] = useState(null);
+  const [profileForm, setProfileForm] = useState({
+    student: '',
+    projects_count: 0,
+    workshops_certifications_count: 0,
+    aptitude_test_score: '',
+    extracurricular_count: 0,
+    placement_training: 'No',
+  });
+
   const authQuery = `role=${encodeURIComponent(role)}&user_id=${encodeURIComponent(
     userId
   )}&department=${encodeURIComponent(department)}`;
@@ -71,21 +85,24 @@ export default function AcademicsView({ currentUser }) {
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const [metaRes, marksRes, internRes] = await Promise.all([
+      const [metaRes, marksRes, internRes, profileRes] = await Promise.all([
         fetch(`${API_BASE}/academics/metadata/?${authQuery}`),
         fetch(`${API_BASE}/academics/marks/?${authQuery}`),
         fetch(`${API_BASE}/academics/internships/?${authQuery}`),
+        fetch(`${API_BASE}/academics/placement-profiles/?${authQuery}`),
       ]);
 
       const metaData = await metaRes.json();
       const marksData = await marksRes.json();
       const internData = await internRes.json();
+      const profileData = await profileRes.json();
 
       setSemesters(metaData.semesters || []);
       setSubjects(metaData.subjects || []);
       setStudents(metaData.students || []);
       setMarksList(Array.isArray(marksData) ? marksData : []);
       setInternshipsList(Array.isArray(internData) ? internData : []);
+      setPlacementProfilesList(Array.isArray(profileData) ? profileData : []);
     } catch (err) {
       console.error('Error loading academic data:', err);
     } finally {
@@ -192,6 +209,18 @@ export default function AcademicsView({ currentUser }) {
       );
     });
   }, [internshipsList, searchStudent]);
+
+  const visiblePlacementProfiles = useMemo(() => {
+    return placementProfilesList.filter((item) => {
+      if (!searchStudent) return true;
+      const q = searchStudent.toLowerCase();
+      return (
+        (item.student || '').toLowerCase().includes(q) ||
+        (item.student_name || '').toLowerCase().includes(q) ||
+        (item.placement_training || '').toLowerCase().includes(q)
+      );
+    });
+  }, [placementProfilesList, searchStudent]);
 
   const openAddMarkModal = () => {
     setEditingMarkId(null);
@@ -328,13 +357,93 @@ export default function AcademicsView({ currentUser }) {
     if (res.ok) fetchAllData();
   };
 
+  const openAddProfileModal = () => {
+    setEditingProfileId(null);
+    setProfileForm({
+      student: '',
+      projects_count: 0,
+      workshops_certifications_count: 0,
+      aptitude_test_score: '',
+      extracurricular_count: 0,
+      placement_training: 'No',
+    });
+    setShowProfileModal(true);
+  };
+
+  const openEditProfileModal = (row) => {
+    setEditingProfileId(row.placement_profile_id);
+    setProfileForm({
+      student: row.student,
+      projects_count: row.projects_count ?? 0,
+      workshops_certifications_count: row.workshops_certifications_count ?? 0,
+      aptitude_test_score: row.aptitude_test_score ?? '',
+      extracurricular_count: row.extracurricular_count ?? 0,
+      placement_training: row.placement_training || 'No',
+    });
+    setShowProfileModal(true);
+  };
+
+  const handleSavePlacementProfile = async (e) => {
+    e.preventDefault();
+    const url = editingProfileId
+      ? `${API_BASE}/academics/placement-profiles/${editingProfileId}/`
+      : `${API_BASE}/academics/placement-profiles/`;
+    const method = editingProfileId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...profileForm,
+        aptitude_test_score:
+          profileForm.aptitude_test_score === '' ? null : profileForm.aptitude_test_score,
+        role,
+        user_id: userId,
+        department,
+      }),
+    });
+
+    if (res.ok) {
+      setShowProfileModal(false);
+      fetchAllData();
+    } else {
+      const err = await res.json();
+      alert(err.detail || JSON.stringify(err));
+    }
+  };
+
+  const handleDeletePlacementProfile = async (profileId) => {
+    if (!window.confirm('Delete this placement profile record?')) return;
+    const res = await fetch(
+      `${API_BASE}/academics/placement-profiles/${profileId}/?${authQuery}`,
+      {
+        method: 'DELETE',
+      }
+    );
+    if (res.ok) fetchAllData();
+  };
+
+  const handlePrimaryAddClick = () => {
+    if (activeTab === 'marks') openAddMarkModal();
+    else if (activeTab === 'internships') openAddInternModal();
+    else openAddProfileModal();
+  };
+
+  const getPrimaryAddLabel = () => {
+    if (activeTab === 'marks') return 'Add Subject Marks';
+    if (activeTab === 'internships') return 'Add Internship';
+    return 'Add Placement Profile';
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900">Academic Details & Internships</h1>
+            <h1 className="text-2xl font-bold text-slate-900">
+              Academic Details & Placement Profile
+            </h1>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#1A6DFF] border border-blue-200 uppercase">
               <ShieldCheck className="w-3.5 h-3.5" />
               {role === 'admin'
@@ -346,13 +455,13 @@ export default function AcademicsView({ currentUser }) {
           </div>
           <p className="text-sm text-slate-500 mt-1">
             {role === 'student'
-              ? 'View your semester-wise subject marks, grades, and verified internship records.'
-              : 'Add, edit, and manage semester-wise subject marks and student internship records.'}
+              ? 'View your semester-wise subject marks, verified internships, and placement readiness profile.'
+              : 'Add, edit, and manage semester-wise subject marks, internships, and student placement profiles.'}
           </p>
         </div>
 
         {/* Sub-navigation Tabs */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-xl">
           <button
             type="button"
             onClick={() => setActiveTab('marks')}
@@ -377,74 +486,88 @@ export default function AcademicsView({ currentUser }) {
             <Briefcase className="w-4 h-4" />
             Internships
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('placement')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+              activeTab === 'placement'
+                ? 'bg-white text-[#1A6DFF] shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Award className="w-4 h-4" />
+            Placement Profile
+          </button>
         </div>
       </div>
 
       {/* Filters & Action Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          {role !== 'student' && (
-            <div className="relative min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search student ID or name..."
-                value={searchStudent}
-                onChange={(e) => setSearchStudent(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A6DFF]"
-              />
-            </div>
-          )}
+      {(role !== 'student' || activeTab === 'marks' || canEdit) && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            {role !== 'student' && (
+              <div className="relative min-w-[220px]">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search student ID or name..."
+                  value={searchStudent}
+                  onChange={(e) => setSearchStudent(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A6DFF]"
+                />
+              </div>
+            )}
 
-          {activeTab === 'marks' && (
-            <>
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-slate-400" />
+            {activeTab === 'marks' && (
+              <>
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4 text-slate-400" />
+                  <select
+                    value={selectedSemester}
+                    onChange={(e) => {
+                      setSelectedSemester(e.target.value);
+                      setSelectedSubject('');
+                    }}
+                    className="text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1A6DFF]"
+                  >
+                    <option value="">All Semesters</option>
+                    {availableFilterSemesters.map((sem) => (
+                      <option key={sem.semester_id} value={sem.semester_id}>
+                        Sem {sem.semester_number}
+                        {sem.academic_year ? ` (${sem.academic_year})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <select
-                  value={selectedSemester}
-                  onChange={(e) => {
-                    setSelectedSemester(e.target.value);
-                    setSelectedSubject('');
-                  }}
+                  value={selectedSubject}
+                  onChange={(e) => setSelectedSubject(e.target.value)}
                   className="text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1A6DFF]"
                 >
-                  <option value="">All Semesters</option>
-                  {availableFilterSemesters.map((sem) => (
-                    <option key={sem.semester_id} value={sem.semester_id}>
-                      Sem {sem.semester_number}
-                      {sem.academic_year ? ` (${sem.academic_year})` : ''}
+                  <option value="">All Subjects</option>
+                  {availableFilterSubjects.map((sub) => (
+                    <option key={sub.subject_id} value={sub.subject_id}>
+                      {sub.subject_code} - {sub.subject_name}
                     </option>
                   ))}
                 </select>
-              </div>
+              </>
+            )}
+          </div>
 
-              <select
-                value={selectedSubject}
-                onChange={(e) => setSelectedSubject(e.target.value)}
-                className="text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1A6DFF]"
-              >
-                <option value="">All Subjects</option>
-                {availableFilterSubjects.map((sub) => (
-                  <option key={sub.subject_id} value={sub.subject_id}>
-                    {sub.subject_code} - {sub.subject_name}
-                  </option>
-                ))}
-              </select>
-            </>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={handlePrimaryAddClick}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A6DFF] hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              {getPrimaryAddLabel()}
+            </button>
           )}
         </div>
-
-        {canEdit && (
-          <button
-            type="button"
-            onClick={activeTab === 'marks' ? openAddMarkModal : openAddInternModal}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A6DFF] hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            {activeTab === 'marks' ? 'Add Subject Marks' : 'Add Internship'}
-          </button>
-        )}
-      </div>
+      )}
 
       {/* Main Tab Content */}
       {loading ? (
@@ -458,12 +581,19 @@ export default function AcademicsView({ currentUser }) {
           onEdit={openEditMarkModal}
           onDelete={handleDeleteMark}
         />
-      ) : (
+      ) : activeTab === 'internships' ? (
         <InternshipsGrid
           internships={visibleInternships}
           canEdit={canEdit}
           onEdit={openEditInternModal}
           onDelete={handleDeleteInternship}
+        />
+      ) : (
+        <PlacementProfileGrid
+          profiles={visiblePlacementProfiles}
+          canEdit={canEdit}
+          onEdit={openEditProfileModal}
+          onDelete={handleDeletePlacementProfile}
         />
       )}
 
@@ -490,6 +620,16 @@ export default function AcademicsView({ currentUser }) {
             internForm={internForm}
             setInternForm={setInternForm}
             students={students}
+          />
+          <PlacementProfileModal
+            isOpen={showProfileModal}
+            onClose={() => setShowProfileModal(false)}
+            onSubmit={handleSavePlacementProfile}
+            editingProfileId={editingProfileId}
+            profileForm={profileForm}
+            setProfileForm={setProfileForm}
+            students={students}
+            profilesList={placementProfilesList}
           />
         </>
       )}

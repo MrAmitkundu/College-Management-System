@@ -40,12 +40,14 @@ urlpatterns = [
         name="dashboard-overview"
     ),
 
-    # Academic Details (Marks & Internships) API
+    # Academic Details (Marks, Internships & Placement Profile) API
     path("academics/metadata/", views.academic_metadata, name="academic-metadata"),
     path("academics/marks/", views.student_marks_list_create, name="student-marks-list-create"),
     path("academics/marks/<int:marks_id>/", views.student_marks_detail, name="student-marks-detail"),
     path("academics/internships/", views.student_internship_list_create, name="student-internship-list-create"),
     path("academics/internships/<int:internship_id>/", views.student_internship_detail, name="student-internship-detail"),
+    path("academics/placement-profiles/", views.student_placement_profile_list_create, name="student-placement-profile-list-create"),
+    path("academics/placement-profiles/<int:profile_id>/", views.student_placement_profile_detail, name="student-placement-profile-detail"),
 
     # Attendance API
     path("attendance/sessions/", views.attendance_sessions_view, name="attendance-sessions"),

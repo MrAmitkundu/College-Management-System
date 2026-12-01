@@ -12,9 +12,19 @@ class Student(models.Model):
     blood_group = models.CharField(max_length=5, blank=True, null=True)
     department = models.CharField(max_length=100, blank=True, null=True)
     semester = models.CharField(max_length=10, blank=True, null=True)
-    admision_sem = models.CharField(max_length=10, blank=True, null=True, default='1st')
+    admision_sem = models.CharField(max_length=10, blank=True, null=True)
     status = models.CharField(max_length=20, blank=True, null=True)
     admission_date = models.DateField(blank=True, null=True)
+    gender = models.CharField(max_length=20, blank=True, null=True)
+    parent_education = models.CharField(max_length=100, blank=True, null=True)
+    internet_access = models.CharField(max_length=20, blank=True, null=True)
+    hostel_resident = models.IntegerField(blank=True, null=True)
+    commute_time_mins = models.PositiveIntegerField(blank=True, null=True)
+    self_study_hours_weekly = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    tutoring = models.CharField(max_length=10, blank=True, null=True)
+    sports = models.CharField(max_length=10, blank=True, null=True)
+    ssc_marks = models.DecimalField(db_column='SSC marks', max_digits=5, decimal_places=2, blank=True, null=True)
+    hsc_marks = models.DecimalField(db_column='HSC marks', max_digits=5, decimal_places=2, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -177,3 +187,18 @@ class StudentInternship(models.Model):
     class Meta:
         managed = False
         db_table = 'student_internship'
+
+
+class StudentPlacementProfile(models.Model):
+    placement_profile_id = models.BigAutoField(primary_key=True)
+    student = models.OneToOneField('Student', on_delete=models.CASCADE, db_column='student_id', to_field='student_id')
+    projects_count = models.IntegerField(default=0)
+    workshops_certifications_count = models.IntegerField(default=0)
+    aptitude_test_score = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    extracurricular_count = models.IntegerField(default=0)
+    placement_training = models.CharField(max_length=11, default='No')
+    updated_at = models.DateTimeField(auto_now=True, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'student_placement_profile'

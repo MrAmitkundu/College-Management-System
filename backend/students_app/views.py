@@ -28,6 +28,7 @@ from .models import (
     AttendanceSession,
     AttendanceRecord,
     StudentInternship,
+    StudentPlacementProfile,
 )
 
 from .serializers import (
@@ -41,6 +42,7 @@ from .serializers import (
     SubjectSerializer,
     StudentMarksSerializer,
     StudentInternshipSerializer,
+    StudentPlacementProfileSerializer,
     AttendanceSessionSerializer,
 )
 
@@ -155,6 +157,13 @@ def student_list(request):
         serializer = StudentSerializer(students, many=True)
         return Response(serializer.data)
 
+    actor_role = str(request.headers.get("X-Actor-Role") or "").strip().lower()
+    if actor_role == "student":
+        return Response(
+            {"detail": "Students are not authorized to enroll new students."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
     payload = request.data.copy()
     if department_filter:
         payload["department"] = department_filter
@@ -165,9 +174,6 @@ def student_list(request):
     chosen_sem_num = _extract_semester_number(serializer.validated_data.get("semester")) or 1
     chosen_sem = _format_ordinal(chosen_sem_num)
 
-    # Never accept a client-provided ID or status. Every new student starts
-    # with Pending Fee, records current admission_date and normalized admision_sem,
-    # and cannot be reverted below their admission semester.
     with transaction.atomic():
         student = serializer.save(
             student_id=_generate_student_id(),
@@ -208,10 +214,36 @@ def department_list(request):
 @api_view(["PATCH", "PUT"])
 def edit_student(request, student_id):
     student = get_object_or_404(Student, pk=student_id)
-    data = {
-        k: v for k, v in request.data.items()
-        if k not in {"student_id", "semester", "status", "admission_date", "admision_sem"}
-    }
+
+    actor_role = str(
+        request.headers.get("X-Actor-Role")
+        or request.data.get("role")
+        or ""
+    ).strip().lower()
+
+    actor_id = str(
+        request.headers.get("X-Actor-Id")
+        or request.data.get("user_id")
+        or ""
+    ).strip()
+
+    if actor_role == "student":
+        if actor_id and actor_id.lower() != student.student_id.lower():
+            return Response(
+                {"detail": "You can only edit your own profile."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        allowed_student_fields = {"commute_time_mins", "self_study_hours_weekly"}
+        data = {
+            k: v for k, v in request.data.items()
+            if k in allowed_student_fields
+        }
+    else:
+        data = {
+            k: v for k, v in request.data.items()
+            if k not in {"student_id", "semester", "status", "admission_date", "admision_sem"}
+        }
+
     if "date_of_birth" in data and data["date_of_birth"] == "":
         data["date_of_birth"] = None
 
@@ -362,8 +394,6 @@ def revert_semester(request, student_id):
     current_num = _extract_semester_number(student.semester) or 1
     admission_num = _extract_semester_number(student.admision_sem) or 1
 
-    # Database-driven check: if current semester is same as or lower than admission semester,
-    # this is a newly admitted student and cannot be reverted.
     if current_num <= admission_num:
         return Response(
             {
@@ -416,7 +446,6 @@ def faculty_list(request):
         serializer = FacultySerializer(faculty, many=True)
         return Response(serializer.data)
 
-    # Translate the UI field names to the actual faculty table columns.
     data = {
         "teacher_name": (request.data.get("teacher_name") or request.data.get("name") or "").strip(),
         "department": (request.data.get("department") or request.data.get("dept") or "").strip(),
@@ -531,7 +560,6 @@ def transaction_list(request):
     department = str(request.data.get("department") or "").strip()
     raw_semester = request.data.get("semester")
 
-    # Extract STU_XXX if typed inline like "Priya Sen (STU_005)"
     if not raw_student_id and raw_student:
         id_match = re.search(r"\b(STU[_-]\d+)\b", raw_student, re.IGNORECASE)
         if id_match:
@@ -581,10 +609,8 @@ def transaction_list(request):
                 f"{linked_student.student_name} ({linked_student.student_id}) is currently in Semester {current_sem}."
             ]
 
-    # Enforce single Semester Fee rule for the student's current semester
     if linked_student and current_sem is not None and requested_sem in (None, current_sem):
         if payment_type.lower() == "semester fee":
-            # 1. Check past transaction history for this student_id and current semester
             existing_txn = Transaction.objects.filter(
                 student__student_id__iexact=linked_student.student_id,
                 semester=current_sem,
@@ -599,7 +625,6 @@ def transaction_list(request):
                     f"({linked_student.student_id}) under {existing_txn.txn_id} ({existing_txn.payment_status})."
                 ]
             else:
-                # 2. Check student table status for current semester
                 student_current_status = (linked_student.status or "").strip().lower()
                 if student_current_status == "active":
                     errors["semester"] = [
@@ -703,7 +728,6 @@ def _department_exam_prefix(department):
     if normalized in known_prefixes:
         return known_prefixes[normalized]
 
-    # Fallback for departments not listed above: use their initials.
     words = re.findall(r"[A-Za-z0-9]+", str(department))
     prefix = "".join(word[0] for word in words).upper() or "EXAM"
     return prefix[:8]
@@ -744,7 +768,6 @@ def _get_exam_status(exam_date, time_slot, now=None):
     if not exam_date or not time_slot:
         return "Scheduled"
 
-    # Current configured local timezone (Asia/Kolkata for this college app).
     current = now or timezone.localtime(timezone.now())
     parts = re.split(r"\s*(?:-|–|—)\s*", str(time_slot), maxsplit=1)
     if len(parts) != 2:
@@ -786,12 +809,10 @@ def examination_list(request):
                 examinations = examinations.filter(semester=sem_num)
 
         records = ExaminationSerializer(examinations, many=True).data
-        # Status is calculated at request time; the MySQL table has no status column.
         for exam, record in zip(examinations, records):
             record["status"] = _get_exam_status(exam.date, exam.time_slot)
         return Response(records)
 
-    # The UI's Subject Code maps to the existing examination.exam_id column.
     raw_dept = (
         department_filter
         if department_filter
@@ -859,7 +880,6 @@ def examination_list(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # Subject codes are generated only on the server; ignore any client value.
     data["exam_id"] = _generate_exam_id(data["department"], semester_number)
 
     serializer = ExaminationSerializer(data=data)
@@ -1103,7 +1123,6 @@ def dashboard_overview(request):
     total_faculty = Faculty.objects.count()
     total_transactions = Transaction.objects.count()
 
-    # Find the earliest record date across Student.admission_date and Transaction.date
     earliest_student_date = (
         Student.objects.exclude(admission_date__isnull=True)
         .aggregate(first_date=Min("admission_date"))
@@ -1120,7 +1139,6 @@ def dashboard_overview(request):
     if first_record_date > today:
         first_record_date = today
 
-    # Build 6-month interval points from the first record's month up to today
     cursor = date(first_record_date.year, first_record_date.month, 1)
     current_month_start = date(today.year, today.month, 1)
 
@@ -1139,13 +1157,10 @@ def dashboard_overview(request):
         next_period_start = _add_months(period_start, 6)
         period_end = min(next_period_start - timedelta(days=1), today)
 
-        # Cumulative enrolled students up to this 6-month session checkpoint
         students_count = Student.objects.filter(
             Q(admission_date__lte=period_end) | Q(admission_date__isnull=True)
         ).count()
 
-        # Transactions recorded during this 6-month session window
-        # (include undated rows in the initial baseline bucket so real counts match)
         txn_filter = Q(date__gte=period_start, date__lte=period_end)
         if idx == 0:
             txn_filter |= Q(date__isnull=True)
@@ -1220,7 +1235,7 @@ def auth_login(request):
 
 
 # ==========================================
-# ACADEMIC DETAILS (MARKS & INTERNSHIPS) API
+# ACADEMIC DETAILS (MARKS, INTERNSHIPS & PLACEMENT PROFILE) API
 # ==========================================
 
 def _get_role_context(request):
@@ -1255,11 +1270,35 @@ def _calculate_grade_and_status(total, maximum):
     return "F", "Fail"
 
 
+def _validate_student_subject_semester(student, subject, semester):
+    """Ensure subject belongs to student's department and semester is within student's range."""
+    if not subject or not semester:
+        return "Invalid subject or semester."
+
+    student_dept = (student.department or "").strip().lower()
+    subject_dept = (subject.department_name or "").strip().lower()
+    if not student_dept or subject_dept != student_dept:
+        return f"Subject {subject.subject_code} does not belong to {student.department or 'the student'} department."
+
+    if subject.semester_id != semester.semester_id:
+        return f"Subject {subject.subject_code} does not belong to the selected semester."
+
+    current_sem_num = _extract_semester_number(student.semester) or 1
+    admission_sem_num = _extract_semester_number(student.admision_sem) or 1
+    if semester.semester_number < admission_sem_num or semester.semester_number > current_sem_num:
+        return (
+            f"Semester {semester.semester_number} is outside {student.student_name}'s "
+            f"enrolled range ({admission_sem_num} to {current_sem_num})."
+        )
+
+    return None
+
+
 @api_view(["GET"])
 def academic_metadata(request):
     role, department, user_id = _get_role_context(request)
 
-    semesters = Semester.objects.all().order_by("semester_number")
+    semesters = Semester.objects.all().order_by("semester_number", "academic_year")
     subjects = Subject.objects.select_related("semester").all().order_by("semester__semester_number", "subject_code")
     students = Student.objects.all().order_by("student_id")
 
@@ -1279,6 +1318,9 @@ def academic_metadata(request):
             "department": s.department or "",
             "semester": s.semester or "1st",
             "semester_number": _extract_semester_number(s.semester) or 1,
+            "admision_sem": s.admision_sem or "1st",
+            "admision_sem_number": _extract_semester_number(s.admision_sem) or 1,
+            "admission_date": s.admission_date.isoformat() if s.admission_date else None,
         }
         for s in students
     ]
@@ -1327,6 +1369,12 @@ def student_marks_list_create(request):
 
     if role == "faculty" and (student.department or "").strip().lower() != department.lower():
         return Response({"detail": "You can only manage students in your own department."}, status=status.HTTP_403_FORBIDDEN)
+
+    subject = Subject.objects.select_related("semester").filter(pk=data.get("subject")).first()
+    semester = Semester.objects.filter(pk=data.get("semester")).first()
+    validation_error = _validate_student_subject_semester(student, subject, semester)
+    if validation_error:
+        return Response({"detail": validation_error}, status=status.HTTP_400_BAD_REQUEST)
 
     data["student"] = student.student_id
     internal = Decimal(str(data.get("internal_marks") or 0))
@@ -1381,6 +1429,20 @@ def student_marks_detail(request, marks_id):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     data = request.data.copy()
+    target_subject = (
+        Subject.objects.select_related("semester").filter(pk=data["subject"]).first()
+        if "subject" in data
+        else mark_obj.subject
+    )
+    target_semester = (
+        Semester.objects.filter(pk=data["semester"]).first()
+        if "semester" in data
+        else mark_obj.semester
+    )
+    validation_error = _validate_student_subject_semester(mark_obj.student, target_subject, target_semester)
+    if validation_error:
+        return Response({"detail": validation_error}, status=status.HTTP_400_BAD_REQUEST)
+
     internal = Decimal(str(data.get("internal_marks", mark_obj.internal_marks)))
     external = Decimal(str(data.get("external_marks", mark_obj.external_marks)))
     practical = Decimal(str(data.get("practical_marks", mark_obj.practical_marks)))
@@ -1496,6 +1558,113 @@ def student_internship_detail(request, internship_id):
 
     _log_activity(
         text=f"Updated internship ({obj.company_name}) for {obj.student.student_name}",
+        category="Academics",
+        performed_by=role.title(),
+        reference_id=obj.student.student_id,
+        request=request,
+    )
+
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@api_view(["GET", "POST"])
+def student_placement_profile_list_create(request):
+    role, department, user_id = _get_role_context(request)
+
+    if request.method == "GET":
+        qs = StudentPlacementProfile.objects.select_related("student").all()
+        if role == "faculty":
+            qs = qs.filter(student__department__iexact=department)
+        elif role == "student":
+            qs = qs.filter(student__student_id__iexact=user_id)
+        elif role != "admin":
+            return Response({"detail": "Unauthorized role."}, status=status.HTTP_403_FORBIDDEN)
+
+        student_id = request.query_params.get("student_id")
+        if student_id and role in {"admin", "faculty"}:
+            qs = qs.filter(student__student_id__icontains=student_id)
+
+        qs = qs.order_by("student__student_id")
+        return Response(StudentPlacementProfileSerializer(qs, many=True).data)
+
+    if role not in {"admin", "faculty"}:
+        return Response({"detail": "Read-only access for students."}, status=status.HTTP_403_FORBIDDEN)
+
+    data = request.data.copy()
+    student = Student.objects.filter(student_id__iexact=str(data.get("student") or "").strip()).first()
+    if not student:
+        return Response({"detail": "Student not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    if role == "faculty" and (student.department or "").strip().lower() != department.lower():
+        return Response(
+            {"detail": "You can only manage placement profiles for your department."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    data["student"] = student.student_id
+    existing = StudentPlacementProfile.objects.filter(student=student).first()
+
+    if existing:
+        serializer = StudentPlacementProfileSerializer(existing, data=data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        profile_obj = serializer.save(updated_at=timezone.now())
+        _log_activity(
+            text=f"Updated placement profile for {student.student_name} ({student.student_id})",
+            category="Academics",
+            performed_by=role.title(),
+            reference_id=student.student_id,
+            request=request,
+        )
+        return Response(StudentPlacementProfileSerializer(profile_obj).data, status=status.HTTP_200_OK)
+
+    serializer = StudentPlacementProfileSerializer(data=data)
+    serializer.is_valid(raise_exception=True)
+    profile_obj = serializer.save(updated_at=timezone.now())
+
+    _log_activity(
+        text=f"Created placement profile for {student.student_name} ({student.student_id})",
+        category="Academics",
+        performed_by=role.title(),
+        reference_id=student.student_id,
+        request=request,
+    )
+
+    return Response(StudentPlacementProfileSerializer(profile_obj).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["PUT", "PATCH", "DELETE"])
+def student_placement_profile_detail(request, profile_id):
+    role, department, _ = _get_role_context(request)
+    if role not in {"admin", "faculty"}:
+        return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+
+    obj = get_object_or_404(StudentPlacementProfile.objects.select_related("student"), pk=profile_id)
+
+    if role == "faculty" and (obj.student.department or "").strip().lower() != department.lower():
+        return Response({"detail": "Department access restriction."}, status=status.HTTP_403_FORBIDDEN)
+
+    if request.method == "DELETE":
+        stu_name = obj.student.student_name
+        stu_id = obj.student.student_id
+        obj.delete()
+        _log_activity(
+            text=f"Deleted placement profile for {stu_name} ({stu_id})",
+            category="Academics",
+            performed_by=role.title(),
+            reference_id=stu_id,
+            request=request,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    data = request.data.copy()
+    data.pop("student", None)
+
+    serializer = StudentPlacementProfileSerializer(obj, data=data, partial=True)
+    serializer.is_valid(raise_exception=True)
+    serializer.save(updated_at=timezone.now())
+
+    _log_activity(
+        text=f"Updated placement profile for {obj.student.student_name} ({obj.student.student_id})",
         category="Academics",
         performed_by=role.title(),
         reference_id=obj.student.student_id,

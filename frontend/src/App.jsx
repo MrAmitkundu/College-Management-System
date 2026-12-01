@@ -238,6 +238,18 @@ export default function App() {
     window.history.pushState({ page: 'login' }, '', '/login');
   };
 
+  const handleStudentProfileUpdated = useCallback((updatedProfile) => {
+    setCurrentUser((prev) => {
+      if (!prev) return prev;
+      const nextUser = {
+        ...prev,
+        profile: updatedProfile,
+      };
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      return nextUser;
+    });
+  }, []);
+
   // Show Login Page if no user is authenticated
   if (!currentUser) {
     return <LoginView onLoginSuccess={handleLoginSuccess} />;
@@ -249,7 +261,12 @@ export default function App() {
         return <DashboardView onNavigate={handleNavigate} />;
 
       case 'My Profile':
-        return <StudentProfileView student={currentUser.profile} />;
+        return (
+          <StudentProfileView
+            student={currentUser.profile}
+            onStudentUpdated={handleStudentProfileUpdated}
+          />
+        );
 
       case 'Students':
         return <StudentsView currentUser={currentUser} />;
@@ -286,7 +303,10 @@ export default function App() {
 
       default:
         return currentUser.role === 'student' ? (
-          <StudentProfileView student={currentUser.profile} />
+          <StudentProfileView
+            student={currentUser.profile}
+            onStudentUpdated={handleStudentProfileUpdated}
+          />
         ) : (
           <DashboardView onNavigate={handleNavigate} />
         );
