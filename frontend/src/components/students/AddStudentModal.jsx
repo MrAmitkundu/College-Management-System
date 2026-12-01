@@ -16,6 +16,8 @@ const INITIAL_FORM = {
 const inputClass =
   'w-full px-3.5 py-2.5 bg-[#F4F7FE] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed';
 const labelClass = 'block text-xs font-semibold text-slate-700 mb-1';
+
+export default function AddStudentModal({ isOpen, onClose, onAddStudent, departments = [] }) {
 =======
   gender: '',
   parent_education: '',
@@ -80,6 +82,7 @@ export default function AddStudentModal({
   departments = [],
   lockedDepartment = '',
 }) {
+>>>>>>> origin/amit
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -88,12 +91,20 @@ export default function AddStudentModal({
     if (isOpen) {
       setFormData((current) => ({
         ...INITIAL_FORM,
+<<<<<<< HEAD
+        department: current.department || departments[0] || '',
+      }));
+      setErrorMessage('');
+    }
+  }, [isOpen, departments]);
+=======
         department:
           lockedDepartment || current.department || departments[0] || '',
       }));
       setErrorMessage('');
     }
   }, [isOpen, departments, lockedDepartment]);
+>>>>>>> origin/amit
 
   if (!isOpen) return null;
 
@@ -110,7 +121,10 @@ export default function AddStudentModal({
     try {
       await onAddStudent({
         ...formData,
+<<<<<<< HEAD
+=======
         department: lockedDepartment || formData.department,
+>>>>>>> origin/amit
         student_name: formData.student_name.trim(),
         guardian_name: formData.guardian_name.trim(),
         phone_number: formData.phone_number.trim(),
@@ -142,9 +156,13 @@ export default function AddStudentModal({
       setFormData(INITIAL_FORM);
       onClose();
     } catch (error) {
+<<<<<<< HEAD
+      setErrorMessage(error.message || 'Unable to add student. Please try again.');
+=======
       setErrorMessage(
         error.message || 'Unable to add student. Please try again.'
       );
+>>>>>>> origin/amit
     } finally {
       setSaving(false);
     }
@@ -324,7 +342,26 @@ export default function AddStudentModal({
           )}
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <button type="button" onClick={onClose} disabled={saving} className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer disabled:opacity-50">Cancel</button>
+            <button type="submit" disabled={saving || departments.length === 0} className="px-5 py-2 text-xs font-semibold text-white bg-[#1464F6] hover:bg-blue-700 rounded-xl shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
 =======
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-2 sm:p-4">
+      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[95dvh] flex flex-col p-3.5 sm:p-5 shadow-xl border border-slate-100">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-2 sm:pb-3 border-b border-slate-100 shrink-0">
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-800">
+              Add New Student
+            </h3>
+            <p className="text-[11px] sm:text-xs text-slate-500">
+              New admissions default to 1st Semester with Pending Fee status until verified.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close modal"
             className="p-1 sm:p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer disabled:opacity-50"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -654,6 +691,7 @@ export default function AddStudentModal({
               className="px-4 py-1.5 sm:px-5 sm:py-2 text-xs font-semibold text-white bg-[#1464F6] hover:bg-blue-700 rounded-xl shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 >>>>>>> origin/amit
             >
+>>>>>>> origin/amit
               {saving ? 'Saving...' : 'Save Student'}
             </button>
           </div>

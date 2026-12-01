@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+<<<<<<< HEAD
+=======
 const parseSemNumber = (semValue, fallback = 1) => {
   const match = String(semValue || '').match(/(\d+)/);
   return match ? parseInt(match[1], 10) : fallback;
@@ -13,6 +15,7 @@ const formatOrdinal = (num) => {
   return `${n}th`;
 };
 
+>>>>>>> origin/amit
 export default function ApproveFeeModal({
   student,
   onClose,
@@ -21,6 +24,12 @@ export default function ApproveFeeModal({
 }) {
   const [transactionId, setTransactionId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+<<<<<<< HEAD
+  const [canRevert, setCanRevert] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const isPromotedStudent = Boolean(student?.can_revert);
+=======
   const [showRevertOption, setShowRevertOption] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -31,6 +40,7 @@ export default function ApproveFeeModal({
   const canGoBackToPrevSem =
     Boolean(student?.can_revert) || currentSemNum > admissionSemNum;
   const previousSemLabel = formatOrdinal(currentSemNum - 1);
+>>>>>>> origin/amit
 
   const handleApprove = async (e) => {
     e.preventDefault();
@@ -38,7 +48,11 @@ export default function ApproveFeeModal({
 
     setLoading(true);
     setErrorMsg('');
+<<<<<<< HEAD
+    setCanRevert(false);
+=======
     setShowRevertOption(false);
+>>>>>>> origin/amit
 
     try {
       const result = await onApprove?.(student, transactionId.trim());
@@ -49,18 +63,30 @@ export default function ApproveFeeModal({
           result?.reason ||
             'Unable to approve payment. Transaction verification failed.'
         );
+<<<<<<< HEAD
+        setCanRevert(isPromotedStudent);
+      }
+    } catch (err) {
+      setErrorMsg(err?.message || 'Verification failed.');
+      setCanRevert(isPromotedStudent);
+=======
         setShowRevertOption(canGoBackToPrevSem);
       }
     } catch (err) {
       setErrorMsg(err?.message || 'Verification failed.');
       setShowRevertOption(canGoBackToPrevSem);
+>>>>>>> origin/amit
     } finally {
       setLoading(false);
     }
   };
 
   const handleRevert = async () => {
+<<<<<<< HEAD
+    if (!isPromotedStudent) return;
+=======
     if (!canGoBackToPrevSem) return;
+>>>>>>> origin/amit
     setLoading(true);
     setErrorMsg('');
     try {
@@ -81,7 +107,11 @@ export default function ApproveFeeModal({
         </h3>
         <p className="mt-1 text-xs text-slate-500">
           Student: <span className="font-semibold">{student.student_name}</span>{' '}
+<<<<<<< HEAD
+          (Semester {student.semester})
+=======
           (Current: {student.semester} | Admitted: {student.admision_sem || '1st'})
+>>>>>>> origin/amit
         </p>
 
         <form onSubmit={handleApprove} className="mt-4 space-y-3 text-sm">
@@ -102,18 +132,30 @@ export default function ApproveFeeModal({
           {errorMsg && (
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
               <p className="font-semibold">{errorMsg}</p>
+<<<<<<< HEAD
+              {canRevert ? (
+=======
               {showRevertOption ? (
+>>>>>>> origin/amit
                 <button
                   type="button"
                   onClick={handleRevert}
                   disabled={loading}
                   className="mt-2.5 rounded-md bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
                 >
+<<<<<<< HEAD
+                  Revert to Previous Semester &amp; Set Active
+                </button>
+              ) : (
+                <p className="mt-1.5 text-[11px] text-red-600">
+                  This is a newly admitted student record, so semester revert is not available. Please enter a valid transaction ID to activate.
+=======
                   Revert to {previousSemLabel} Semester &amp; Set Active
                 </button>
               ) : (
                 <p className="mt-1.5 text-[11px] text-red-600">
                   You are a newly admitted student ({student.admision_sem || student.semester} semester), so going back to a previous semester is not allowed. Please enter a valid transaction ID to activate.
+>>>>>>> origin/amit
                 </p>
               )}
             </div>

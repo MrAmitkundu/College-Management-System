@@ -1,6 +1,8 @@
 <<<<<<< HEAD
 from django.urls import path
 from . import views
+
+urlpatterns = [
 =======
 
 from django.urls import path
@@ -12,6 +14,7 @@ urlpatterns = [
     # Authentication API
     path("auth/login/", views.auth_login, name="auth-login"),
 
+>>>>>>> origin/amit
     # Student API
     path("student/", views.student_list, name="student-list"),
     path("departments/", views.department_list, name="department-list"),
@@ -22,6 +25,11 @@ urlpatterns = [
 
     # Faculty API
     path("faculty/", views.faculty_list, name="faculty-list"),
+<<<<<<< HEAD
+
+    # Examination API
+    path("examination/", views.examination_list, name="examination-list"),
+=======
     path("faculty/<str:faculty_id>/edit/", views.edit_faculty, name="faculty-edit"),
 
     # Transaction API
@@ -32,20 +40,27 @@ urlpatterns = [
     # Examination API
     path("examination/", views.examination_list, name="examination-list"),
     path("examination/<str:exam_id>/", views.examination_detail, name="examination-detail"),
+>>>>>>> origin/amit
 
     # Notice API
     path("notice/", views.notice_list, name="notice-list"),
     path("notice/<int:notice_id>/", views.notice_detail, name="notice-detail"),
 
+<<<<<<< HEAD
+=======
     # Recent Activities API
     path("activities/", views.activity_list, name="activity-list"),
 
+>>>>>>> origin/amit
     # Dashboard Overview API
     path(
         "dashboard/overview/",
         views.dashboard_overview,
         name="dashboard-overview"
     ),
+<<<<<<< HEAD
+]
+=======
 
 <<<<<<< HEAD
     # Academic Details (Marks & Internships) API

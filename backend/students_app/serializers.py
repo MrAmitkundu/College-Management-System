@@ -1,3 +1,12 @@
+<<<<<<< HEAD
+from django.core.cache import cache
+from rest_framework import serializers
+from .models import Student, Transaction, Faculty, Examination, Notice
+
+
+def _promotion_cache_key(student_id):
+    return f"student_promoted_from:{student_id}"
+=======
 import re
 from django.utils import timezone
 from django.utils.timesince import timesince
@@ -25,6 +34,7 @@ from .models import (
 def _extract_sem_number(value, default=1):
     match = re.search(r"(\d+)", str(value or ""))
     return int(match.group(1)) if match else default
+>>>>>>> origin/amit
 
 
 class StudentSerializer(serializers.ModelSerializer):
@@ -34,9 +44,8 @@ class StudentSerializer(serializers.ModelSerializer):
         model = Student
         fields = '__all__'
 <<<<<<< HEAD
-        # The API generates student_id and controls status, admission_date, and admision_sem.
-        read_only_fields = ['student_id', 'status', 'admission_date', 'admision_sem', 'can_revert']
-
+        # The API generates student_id and controls status. Semester is user-selectable.
+        read_only_fields = ['student_id', 'status', 'can_revert']
 =======
         read_only_fields = ['student_id', 'status', 'admission_date', 'admision_sem', 'can_revert']
 
@@ -69,12 +78,23 @@ class StudentSerializer(serializers.ModelSerializer):
                     mutable[yn_field] = None
 
         return super().to_internal_value(mutable)
+>>>>>>> origin/amit
 
 >>>>>>> origin/amit
     def get_can_revert(self, obj):
         is_pending = (obj.status or "").strip().lower() == "pending fee"
         if not is_pending:
             return False
+<<<<<<< HEAD
+        previous_semester = cache.get(_promotion_cache_key(obj.student_id))
+        return bool(previous_semester)
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Transaction
+        fields = '__all__'
+=======
 
         current_num = _extract_sem_number(obj.semester, default=1)
         admission_num = _extract_sem_number(obj.admision_sem, default=1)
@@ -84,6 +104,7 @@ class StudentSerializer(serializers.ModelSerializer):
 =======
 >>>>>>> origin/amit
         return current_num > admission_num
+>>>>>>> origin/amit
 
 
 class FacultySerializer(serializers.ModelSerializer):
@@ -93,6 +114,8 @@ class FacultySerializer(serializers.ModelSerializer):
         read_only_fields = ['faculty_id']
 
 
+<<<<<<< HEAD
+=======
 class TransactionSerializer(serializers.ModelSerializer):
     student_id = serializers.CharField(source='student.student_id', read_only=True, allow_null=True)
 
@@ -113,6 +136,7 @@ class TransactionSerializer(serializers.ModelSerializer):
         read_only_fields = ['txn_id', 'date']
 
 
+>>>>>>> origin/amit
 class ExaminationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Examination
@@ -123,6 +147,9 @@ class NoticeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notice
         fields = '__all__'
+<<<<<<< HEAD
+        read_only_fields = ['notice_id', 'date']
+=======
         read_only_fields = ['notice_id', 'date']
 
 
@@ -295,3 +322,4 @@ class AttendanceSessionSerializer(serializers.ModelSerializer):
             'lecture_number',
             'topic',
         ]
+>>>>>>> origin/amit

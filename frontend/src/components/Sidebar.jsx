@@ -1,3 +1,13 @@
+<<<<<<< HEAD
+
+import React from 'react';
+
+import {
+  Home,
+  Users,
+  UserCheck,
+  ArrowLeftRight,
+=======
 import React from 'react';
 import {
   Home,
@@ -7,6 +17,7 @@ import {
   ArrowLeftRight,
   BookOpen,
   CalendarCheck,
+>>>>>>> origin/amit
   FileCheck,
   Bell,
   BarChart2,
@@ -17,6 +28,18 @@ import {
 
 import collegeLogo from '../assets/logo.png';
 
+<<<<<<< HEAD
+const navItems = [
+  { name: 'Dashboard', icon: Home },
+  { name: 'Students', icon: Users },
+  { name: 'Faculty', icon: UserCheck },
+  { name: 'Transactions', icon: ArrowLeftRight },
+  { name: 'Examinations', icon: FileCheck },
+  { name: 'Notices', icon: Bell },
+  { name: 'Reports', icon: BarChart2 },
+  { name: 'AI Analytics', icon: BrainCircuit },
+  { name: 'Settings', icon: Settings },
+=======
 const allNavItems = [
   { name: 'Dashboard', icon: Home, roles: ['admin', 'faculty'] },
   { name: 'My Profile', icon: User, roles: ['student'] },
@@ -40,6 +63,9 @@ export default function Sidebar({
   activeNav,
   setActiveNav,
   sidebarOpen,
+<<<<<<< HEAD
+}) {
+=======
   userRole = 'admin',
   onLogout,
 }) {
@@ -47,14 +73,21 @@ export default function Sidebar({
     item.roles.includes(userRole)
   );
 
+>>>>>>> origin/amit
   return (
     <aside
       className={`
         fixed
         top-0
         left-0
+<<<<<<< HEAD
+        z-50
+        ${sidebarOpen ? 'w-64' : 'w-20'}
+        h-screen
+=======
         z-40
         h-dvh
+>>>>>>> origin/amit
         bg-[#092147]
         text-white
         flex
@@ -66,15 +99,25 @@ export default function Sidebar({
         shrink-0
         border-r
         border-white/10
+<<<<<<< HEAD
+=======
         ${
           sidebarOpen
             ? 'translate-x-0 w-64'
             : '-translate-x-full md:translate-x-0 md:w-20'
         }
+>>>>>>> origin/amit
       `}
     >
       {/* College Logo and Header */}
       <div className="shrink-0">
+<<<<<<< HEAD
+        <div className="px-4 py-6 flex flex-col items-center text-center border-b border-white/10">
+          <div
+            className="
+              w-12
+              h-16
+=======
         <div
           className={`
             px-4
@@ -92,18 +135,27 @@ export default function Sidebar({
           <div
             className={`
               ${sidebarOpen ? 'w-12 h-16 mb-3' : 'w-10 h-12 mb-0'}
+>>>>>>> origin/amit
               bg-amber-400/15
               border
               border-amber-400/40
               flex
               items-center
               justify-center
+<<<<<<< HEAD
+              mb-3
+              shadow-inner
+              overflow-hidden
+              rounded-lg
+            "
+=======
               shadow-inner
               overflow-hidden
               rounded-lg
               transition-all
               duration-300
             `}
+>>>>>>> origin/amit
           >
             <img
               src={collegeLogo}
@@ -133,12 +185,20 @@ export default function Sidebar({
           overflow-y-auto
           overflow-x-hidden
           px-3
+<<<<<<< HEAD
+          py-5
+=======
           py-4
+>>>>>>> origin/amit
           space-y-1
           custom-sidebar-scrollbar
         "
       >
+<<<<<<< HEAD
+        {navItems.map((item) => {
+=======
         {visibleNavItems.map((item) => {
+>>>>>>> origin/amit
           const Icon = item.icon;
           const isActive = activeNav === item.name;
 
@@ -152,7 +212,12 @@ export default function Sidebar({
                 w-full
                 flex
                 items-center
+<<<<<<< HEAD
+                ${sidebarOpen ? 'gap-3.5' : 'justify-center'}
+                px-4
+=======
                 ${sidebarOpen ? 'gap-3.5 px-4' : 'justify-center px-2'}
+>>>>>>> origin/amit
                 py-3
                 rounded-xl
                 text-sm
@@ -170,7 +235,11 @@ export default function Sidebar({
               <Icon className="w-5 h-5 shrink-0" />
 
               {sidebarOpen && (
+<<<<<<< HEAD
+                <span className="whitespace-nowrap">
+=======
                 <span className="whitespace-nowrap truncate">
+>>>>>>> origin/amit
                   {item.name}
                 </span>
               )}
@@ -180,16 +249,29 @@ export default function Sidebar({
       </nav>
 
       {/* Bottom Section */}
+<<<<<<< HEAD
+      <div className="shrink-0 border-t border-white/10 p-4">
+        <button
+          type="button"
+          title={!sidebarOpen ? 'Logout' : undefined}
+          onClick={() => alert('Logged out!')}
+=======
       <div className="shrink-0 border-t border-white/10 p-3 sm:p-4">
         <button
           type="button"
           title={!sidebarOpen ? 'Logout' : undefined}
           onClick={onLogout}
+>>>>>>> origin/amit
           className={`
             w-full
             flex
             items-center
+<<<<<<< HEAD
+            ${sidebarOpen ? 'gap-3.5' : 'justify-center'}
+            px-4
+=======
             ${sidebarOpen ? 'gap-3.5 px-4' : 'justify-center px-2'}
+>>>>>>> origin/amit
             py-3
             rounded-xl
             text-sm
@@ -210,6 +292,7 @@ export default function Sidebar({
         {sidebarOpen && (
           <div className="mt-3 px-3 pb-1">
             <p className="font-serif italic text-xs sm:text-sm text-blue-100/80 leading-relaxed">
+>>>>>>> origin/amit
               Education Today...
               <br />
               A Better Tomorrow...
@@ -219,4 +302,8 @@ export default function Sidebar({
       </div>
     </aside>
   );
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/amit

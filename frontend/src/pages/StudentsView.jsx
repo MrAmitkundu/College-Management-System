@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+>>>>>>> origin/amit
 import { Filter, Plus } from 'lucide-react';
 
 import StudentFilterBar from '../components/students/StudentFilterBar';
@@ -35,10 +36,15 @@ export default function StudentsView({ currentUser }) {
   const [selectedDept, setSelectedDept] = useState(
     isFaculty && facultyDepartment ? facultyDepartment : 'All'
   );
+>>>>>>> origin/amit
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [departmentOptions, setDepartmentOptions] = useState([]);
 
+<<<<<<< HEAD
+  // Department choices are loaded from distinct department values in the database.
+  React.useEffect(() => {
+=======
   useEffect(() => {
     if (isFaculty && facultyDepartment) {
       setSelectedDept(facultyDepartment);
@@ -46,6 +52,7 @@ export default function StudentsView({ currentUser }) {
       return;
     }
 
+>>>>>>> origin/amit
     fetch(DEPARTMENTS_API_URL)
       .then((response) => {
         if (!response.ok) throw new Error('Unable to load departments');
@@ -53,6 +60,13 @@ export default function StudentsView({ currentUser }) {
       })
       .then((data) => setDepartmentOptions(Array.isArray(data) ? data : []))
       .catch((err) => console.error('Department API error:', err));
+<<<<<<< HEAD
+  }, []);
+
+  const departments = ['All', ...departmentOptions];
+
+  // Search and department filtering
+=======
   }, [isFaculty, facultyDepartment]);
 
   const departments =
@@ -61,6 +75,7 @@ export default function StudentsView({ currentUser }) {
       : ['All', ...departmentOptions];
 
   // Search, department, and status filtering
+>>>>>>> origin/amit
   const filteredStudents = students.filter((stu) => {
     const search = searchQuery.toLowerCase();
 
@@ -72,6 +87,10 @@ export default function StudentsView({ currentUser }) {
         .toLowerCase()
         .includes(search);
 
+<<<<<<< HEAD
+    const matchesDept =
+      selectedDept === 'All' || stu.department === selectedDept;
+=======
     const activeDeptFilter =
       isFaculty && facultyDepartment ? facultyDepartment : selectedDept;
 
@@ -80,22 +99,47 @@ export default function StudentsView({ currentUser }) {
       String(stu.department || '').toLowerCase() ===
         activeDeptFilter.toLowerCase();
 
+>>>>>>> origin/amit
     const matchesStatus =
       selectedStatus === 'All' || stu.status === selectedStatus;
 
     return matchesSearch && matchesDept && matchesStatus;
   });
 
+<<<<<<< HEAD
+  // Reset filters
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedDept('All');
+=======
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedDept(
       isFaculty && facultyDepartment ? facultyDepartment : 'All'
     );
+>>>>>>> origin/amit
     setSelectedStatus('All');
   };
 
   const hasActiveFilters =
     searchQuery !== '' ||
+<<<<<<< HEAD
+    selectedDept !== 'All' ||
+    selectedStatus !== 'All';
+
+  // Create a student in MySQL through Django. The backend forces Pending Fee status.
+  const handleAddStudent = async (studentData) => {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(studentData),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = data?.detail || Object.entries(data || {})
+        .map(([field, errors]) => `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`)
+        .join(' | ');
+=======
     (!isFaculty && selectedDept !== 'All') ||
     selectedStatus !== 'All';
 
@@ -125,12 +169,25 @@ export default function StudentsView({ currentUser }) {
               `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`
           )
           .join(' | ');
+>>>>>>> origin/amit
       throw new Error(message || 'Failed to add student.');
     }
     await fetchStudents();
     return data;
   };
 
+<<<<<<< HEAD
+  // Save edited student details
+  const handleSaveStudent = async (studentId, formData) => {
+    const res = await fetch(`${API_URL}${encodeURIComponent(studentId)}/edit/`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.detail || JSON.stringify(data) || 'Failed to update student');
+=======
   const handleSaveStudent = async (studentId, formData) => {
     const payload =
       isFaculty && facultyDepartment
@@ -150,10 +207,19 @@ export default function StudentsView({ currentUser }) {
       throw new Error(
         data?.detail || JSON.stringify(data) || 'Failed to update student'
       );
+>>>>>>> origin/amit
     }
     await fetchStudents();
   };
 
+<<<<<<< HEAD
+  // Promote student to next semester (status -> Pending Fee)
+  const handlePromoteStudent = async (student) => {
+    const res = await fetch(`${API_URL}${encodeURIComponent(student.student_id)}/promote/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+=======
   const handlePromoteStudent = async (student) => {
     const res = await fetch(
       `${API_URL}${encodeURIComponent(student.student_id)}/promote/`,
@@ -162,6 +228,7 @@ export default function StudentsView({ currentUser }) {
         headers: { 'Content-Type': 'application/json' },
       }
     );
+>>>>>>> origin/amit
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data?.detail || 'Failed to promote student');
@@ -169,6 +236,15 @@ export default function StudentsView({ currentUser }) {
     await fetchStudents();
   };
 
+<<<<<<< HEAD
+  // Verify transaction ID and approve pending fee
+  const handleApproveFee = async (student, transactionId) => {
+    const res = await fetch(`${API_URL}${encodeURIComponent(student.student_id)}/approve-fee/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transaction_id: transactionId }),
+    });
+=======
   const handleApproveFee = async (student, transactionId) => {
     const res = await fetch(
       `${API_URL}${encodeURIComponent(student.student_id)}/approve-fee/`,
@@ -178,6 +254,7 @@ export default function StudentsView({ currentUser }) {
         body: JSON.stringify({ transaction_id: transactionId }),
       }
     );
+>>>>>>> origin/amit
     const data = await res.json();
     if (data?.ok) {
       await fetchStudents();
@@ -185,6 +262,14 @@ export default function StudentsView({ currentUser }) {
     return data;
   };
 
+<<<<<<< HEAD
+  // Revert student back to previous semester and set status Active
+  const handleRevertPromotion = async (student) => {
+    const res = await fetch(`${API_URL}${encodeURIComponent(student.student_id)}/revert-semester/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+=======
   const handleRevertPromotion = async (student) => {
     const res = await fetch(
       `${API_URL}${encodeURIComponent(student.student_id)}/revert-semester/`,
@@ -193,6 +278,7 @@ export default function StudentsView({ currentUser }) {
         headers: { 'Content-Type': 'application/json' },
       }
     );
+>>>>>>> origin/amit
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data?.detail || 'Failed to revert semester');
@@ -202,6 +288,18 @@ export default function StudentsView({ currentUser }) {
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+<<<<<<< HEAD
+
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-xl font-bold text-slate-800">
+            Students Directory
+          </h2>
+
+          <p className="text-xs text-slate-500 mt-0.5">
+            Total No of students :  {filteredStudents.length}
+=======
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
@@ -222,6 +320,16 @@ export default function StudentsView({ currentUser }) {
         </div>
 
         <div className="flex items-center gap-3">
+<<<<<<< HEAD
+          {/* Filter button */}
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer ${showFilters || hasActiveFilters
+              ? 'bg-blue-50 text-[#1464F6] border border-blue-200'
+              : 'text-slate-600 bg-slate-100 hover:bg-slate-200'
+              }`}
+=======
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
@@ -230,11 +338,16 @@ export default function StudentsView({ currentUser }) {
                 ? 'bg-blue-50 text-[#1464F6] border border-blue-200'
                 : 'text-slate-600 bg-slate-100 hover:bg-slate-200'
             }`}
+>>>>>>> origin/amit
           >
             <Filter className="w-4 h-4" />
             Filter
           </button>
 
+<<<<<<< HEAD
+          {/* Refresh API */}
+=======
+>>>>>>> origin/amit
           <button
             type="button"
             onClick={fetchStudents}
@@ -244,6 +357,10 @@ export default function StudentsView({ currentUser }) {
             {loading ? 'Loading...' : 'Refresh'}
           </button>
 
+<<<<<<< HEAD
+          {/* Add student modal */}
+=======
+>>>>>>> origin/amit
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
@@ -268,6 +385,7 @@ export default function StudentsView({ currentUser }) {
           onReset={resetFilters}
           hasActiveFilters={hasActiveFilters}
           lockDepartment={isFaculty && Boolean(facultyDepartment)}
+>>>>>>> origin/amit
         />
       )}
 
@@ -288,6 +406,8 @@ export default function StudentsView({ currentUser }) {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         departments={departmentOptions}
+<<<<<<< HEAD
+=======
         lockedDepartment={isFaculty ? facultyDepartment : ''}
         onAddStudent={handleAddStudent}
       />

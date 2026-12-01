@@ -8,8 +8,11 @@ import {
   AlertCircle,
   RefreshCw,
   ClipboardList,
+<<<<<<< HEAD
+=======
   Pencil,
   Trash2,
+>>>>>>> origin/amit
 } from 'lucide-react';
 
 // Helper to parse YYYY-MM-DD + start time (e.g. "10:00 AM - 1:00 PM") into a timestamp
@@ -43,14 +46,20 @@ export default function ExamCardGrid({
   loading = false,
   error = '',
   onRetry,
+<<<<<<< HEAD
+=======
   onEditExam,
   onDeleteExam,
+>>>>>>> origin/amit
 }) {
   const ITEMS_PER_PAGE = 6;
 
   const [currentPage, setCurrentPage] = useState(1);
+<<<<<<< HEAD
+=======
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+>>>>>>> origin/amit
 
   // Sort: On Going -> Upcoming Scheduled (nearest first, later at end) -> Exam Finished (at last)
   const sortedExams = useMemo(() => {
@@ -113,6 +122,8 @@ export default function ExamCardGrid({
 
   const currentExams = sortedExams.slice(startIndex, endIndex);
 
+<<<<<<< HEAD
+=======
   const handleConfirmDelete = async (examId) => {
     if (!onDeleteExam) return;
     setDeletingId(examId);
@@ -124,6 +135,7 @@ export default function ExamCardGrid({
     }
   };
 
+>>>>>>> origin/amit
   // Generate pagination numbers
   const getPageNumbers = () => {
     const pages = [];
@@ -269,6 +281,58 @@ export default function ExamCardGrid({
     <div className="space-y-6">
       {/* Examination Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+<<<<<<< HEAD
+        {currentExams.map((exam, idx) => (
+          <div
+            key={`${exam.exam_id}-${idx}`}
+            className="group p-5 rounded-xl border border-slate-200/80 bg-[#F4F7FE]/50 hover:bg-white hover:shadow-lg hover:border-blue-200 transition-all duration-300 flex flex-col justify-between"
+          >
+            <div>
+              {/* Exam Code and Status */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#1464F6] bg-blue-50 px-2.5 py-1 rounded-md">
+                  {exam.exam_id} • {exam.department}
+                </span>
+
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    exam.status === 'Scheduled'
+                      ? 'bg-amber-50 text-amber-700'
+                      : exam.status === 'On Going'
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {exam.status}
+                </span>
+              </div>
+
+              {/* Subject */}
+              <h3 className="font-bold text-slate-800 text-base mt-3 group-hover:text-[#1464F6] transition-colors">
+                {exam.subject}
+              </h3>
+            </div>
+
+            {/* Exam Details */}
+            <div className="mt-4 pt-3 border-t border-slate-200/70 flex flex-wrap items-center gap-4 text-xs text-slate-600">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                {exam.date}
+              </span>
+
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                {exam.time_slot}
+              </span>
+
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                {exam.room}
+              </span>
+            </div>
+          </div>
+        ))}
+=======
         {currentExams.map((exam, idx) => {
           const isConfirming = confirmDeleteId === exam.exam_id;
           const isDeleting = deletingId === exam.exam_id;
@@ -384,6 +448,7 @@ export default function ExamCardGrid({
             </div>
           );
         })}
+>>>>>>> origin/amit
       </div>
 
       {/* Pagination */}

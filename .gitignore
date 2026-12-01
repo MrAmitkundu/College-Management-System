@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+﻿# Large Machine Learning Model Files
+ai_ml/models/*.joblib
+=======
 # Python cache
 __pycache__/
 *.pyc

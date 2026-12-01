@@ -1,15 +1,21 @@
 import React, { useState, useEffect, useCallback } from 'react';
+>>>>>>> origin/amit
 
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
+<<<<<<< HEAD
+=======
 import LoginView from './pages/LoginView';
 import StudentProfileView from './pages/StudentProfileView';
+>>>>>>> origin/amit
 import DashboardView from './pages/DashboardView';
 import StudentsView from './pages/StudentsView';
 import FacultyView from './pages/FacultyView';
 import TransactionsView from './pages/TransactionsView';
+<<<<<<< HEAD
+=======
 import AcademicsView from './pages/AcademicsView';
 import AttendanceView from './pages/AttendanceView';
 import ExaminationsView from './pages/ExaminationsView';
@@ -283,6 +289,7 @@ export default function App() {
 
       case 'Students':
         return <StudentsView currentUser={currentUser} />;
+>>>>>>> origin/amit
 
       case 'Faculty':
         return <FacultyView />;
@@ -290,6 +297,13 @@ export default function App() {
       case 'Transactions':
         return <TransactionsView />;
 
+<<<<<<< HEAD
+      case 'Examinations':
+        return <ExaminationsView />;
+
+      case 'Notices':
+        return <NoticesView />;
+=======
       case 'Academics':
         return <AcademicsView currentUser={currentUser} />;
 
@@ -301,6 +315,7 @@ export default function App() {
 
       case 'Notices':
         return <NoticesView currentUser={currentUser} />;
+>>>>>>> origin/amit
 
       case 'Reports':
         return <ReportsView />;
@@ -315,6 +330,10 @@ export default function App() {
       case 'Settings':
         return <SettingsView />;
 
+<<<<<<< HEAD
+      default:
+        return <DashboardView onNavigate={setActiveNav} />;
+=======
       case 'Activities':
         return <ActivitiesView onNavigate={handleNavigate} />;
 
@@ -356,10 +375,53 @@ export default function App() {
           className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-xs md:hidden"
         />
       )}
+>>>>>>> origin/amit
 
       {/* Fixed Sidebar */}
       <Sidebar
         activeNav={activeNav}
+<<<<<<< HEAD
+        setActiveNav={setActiveNav}
+        sidebarOpen={sidebarOpen}
+      />
+
+      {/* Main Application */}
+      <div
+        className={`
+          min-h-screen
+          flex
+          flex-col
+          min-w-0
+          transition-all
+          duration-300
+          ease-in-out
+          ${
+            sidebarOpen
+              ? 'ml-64'
+              : 'ml-20'
+          }
+        `}
+      >
+
+        {/* Header */}
+        <div className="shrink-0">
+          <Header
+            onToggleSidebar={() =>
+              setSidebarOpen((prev) => !prev)
+            }
+            onNavigate={setActiveNav}
+          />
+        </div>
+
+        {/* Main Content */}
+        <main
+          className="
+            flex-1
+            min-h-[calc(100vh-200px)]
+            min-w-0
+            p-6
+            overflow-x-hidden
+=======
         setActiveNav={(nav) => {
           handleNavigate(nav);
           if (window.innerWidth < 768) setSidebarOpen(false);
@@ -405,11 +467,23 @@ export default function App() {
             sm:p-4
             lg:p-6
             overflow-x-clip
+>>>>>>> origin/amit
           "
         >
           {renderMainContent()}
         </main>
 
+<<<<<<< HEAD
+        {/* Footer - Normal Flow */}
+        <div className="shrink-0">
+          <Footer />
+        </div>
+
+      </div>
+    </div>
+  );
+}
+=======
         {/* Footer */}
         <div className="shrink-0 w-full min-w-0">
           <Footer />
@@ -418,3 +492,4 @@ export default function App() {
     </div>
   );
 }
+>>>>>>> origin/amit

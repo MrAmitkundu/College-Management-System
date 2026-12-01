@@ -17,7 +17,10 @@ export default function NoticeList({
   notices = [],
   onDeleteNotice,
   onOpenModal,
+<<<<<<< HEAD
+=======
   canManage = true,
+>>>>>>> origin/amit
   loading = false,
   error = '',
   onRetry,
@@ -115,7 +118,11 @@ export default function NoticeList({
               <div className="h-3 w-1/3 rounded bg-slate-100" />
             </div>
 
+<<<<<<< HEAD
+            <div className="h-8 w-8 rounded-lg bg-slate-100" />
+=======
             {canManage && <div className="h-8 w-8 rounded-lg bg-slate-100" />}
+>>>>>>> origin/amit
           </div>
         ))}
       </div>
@@ -164,6 +171,15 @@ export default function NoticeList({
           No notices have been posted yet.
         </p>
 
+<<<<<<< HEAD
+        <button
+          type="button"
+          onClick={onOpenModal}
+          className="mt-4 text-sm text-[#1464F6] font-semibold hover:underline cursor-pointer"
+        >
+          Post the first notice
+        </button>
+=======
         {canManage && onOpenModal && (
           <button
             type="button"
@@ -300,6 +316,18 @@ export default function NoticeList({
                 </div>
               </div>
 
+<<<<<<< HEAD
+              {/* Delete Button */}
+              <button
+                type="button"
+                onClick={() => onDeleteNotice?.(noticeId)}
+                title="Delete Notice"
+                aria-label={`Delete notice: ${noticeTopic}`}
+                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-100 rounded-lg transition cursor-pointer shrink-0"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+=======
               {/* Delete Button (Admin & Faculty only) */}
               {canManage && onDeleteNotice && (
                 <button
@@ -312,6 +340,7 @@ export default function NoticeList({
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
+>>>>>>> origin/amit
             </div>
           );
         })}

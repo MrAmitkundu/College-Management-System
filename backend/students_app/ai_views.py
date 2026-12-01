@@ -564,6 +564,8 @@ def ai_student(request, student_id=None):
         return Response({"detail": str(exc)}, status=500)
 
 
+
+
 @api_view(["GET"])
 def ai_college_summary(request):
     role, actor_id = _actor(request)

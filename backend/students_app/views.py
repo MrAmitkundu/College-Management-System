@@ -1,3 +1,12 @@
+<<<<<<< HEAD
+import re
+from datetime import datetime, timedelta
+
+from django.shortcuts import render, get_object_or_404
+from django.core.cache import cache
+from django.db import transaction
+from django.db.models import Count
+=======
 import calendar
 import logging
 import re
@@ -7,6 +16,7 @@ from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, get_object_or_404
 from django.db import transaction
 from django.db.models import Count, Min, Q
+>>>>>>> origin/amit
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -17,6 +27,12 @@ from rest_framework.response import Response
 
 from .models import (
     Student,
+<<<<<<< HEAD
+    Transaction,
+    Faculty,
+    Examination,
+    Notice,
+=======
     Faculty,
     Transaction,
     Examination,
@@ -36,6 +52,15 @@ from .models import (
 
 from .serializers import (
     StudentSerializer,
+<<<<<<< HEAD
+    TransactionSerializer,
+    FacultySerializer,
+    ExaminationSerializer,
+    NoticeSerializer,
+    _promotion_cache_key,
+)
+
+=======
     FacultySerializer,
     TransactionSerializer,
     ExaminationSerializer,
@@ -110,6 +135,7 @@ def _log_activity(text, category="General", performed_by="Admin", reference_id=N
     except Exception as exc:
         logger.warning("Failed to record RecentActivity (%s): %s", category, exc)
 
+>>>>>>> origin/amit
 
 def _format_ordinal(num):
     num = max(1, min(8, int(num)))
@@ -129,6 +155,8 @@ def _step_semester(current_sem, delta):
     return _format_ordinal(new_num)
 
 
+<<<<<<< HEAD
+=======
 def _extract_semester_number(sem_value):
     if sem_value in (None, ""):
         return None
@@ -136,6 +164,7 @@ def _extract_semester_number(sem_value):
     return int(match.group(1)) if match else None
 
 
+>>>>>>> origin/amit
 def _generate_student_id():
     """Generate the next STU_NNN ID using the existing ID convention."""
     highest_number = 0
@@ -154,6 +183,24 @@ def _generate_student_id():
 
 @api_view(["GET", "POST"])
 def student_list(request):
+<<<<<<< HEAD
+    if request.method == "GET":
+        students = Student.objects.all().order_by("student_id")
+        serializer = StudentSerializer(students, many=True)
+        return Response(serializer.data)
+
+    serializer = StudentSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    # Never accept a client-provided ID or status. Every new student starts
+    # with Pending Fee and cannot be reverted to a previous semester.
+    with transaction.atomic():
+        student = serializer.save(
+            student_id=_generate_student_id(),
+            status="Pending Fee",
+        )
+        cache.delete(_promotion_cache_key(student.student_id))
+=======
     department_filter = str(request.query_params.get("department") or "").strip()
 
     if request.method == "GET":
@@ -204,17 +251,27 @@ def student_list(request):
         reference_id=student.student_id,
         request=request,
     )
+>>>>>>> origin/amit
 
     return Response(StudentSerializer(student).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["GET"])
 def department_list(request):
+<<<<<<< HEAD
+    """Return distinct department names from existing database records.
+
+    The current project does not define a Department Django model, so this
+    endpoint uses department fields already present in Student, Faculty, and
+    Examination records.
+    """
+=======
     """Return distinct department names from existing database records."""
     department_filter = str(request.query_params.get("department") or "").strip()
     if department_filter:
         return Response([department_filter])
 
+>>>>>>> origin/amit
     names = set()
     for model in (Student, Faculty, Examination):
         names.update(
@@ -272,6 +329,8 @@ def edit_student(request, student_id):
     serializer = StudentSerializer(student, data=data, partial=True)
     serializer.is_valid(raise_exception=True)
     serializer.save()
+<<<<<<< HEAD
+=======
 
     _log_activity(
         text=f"Updated profile details for student {student.student_name} ({student.student_id})",
@@ -280,6 +339,7 @@ def edit_student(request, student_id):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(serializer.data, status=status.HTTP_200_OK)
 
 
@@ -293,19 +353,34 @@ def promote_student(request, student_id):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+<<<<<<< HEAD
+    current_match = re.search(r"(\d+)", str(student.semester or ""))
+    current_num = int(current_match.group(1)) if current_match else 0
+=======
     current_num = _extract_semester_number(student.semester) or 0
+>>>>>>> origin/amit
     if current_num >= 8:
         return Response(
             {"detail": "Student is already in the maximum semester (8th)."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+<<<<<<< HEAD
+    previous_semester = _format_ordinal(current_num)
+=======
+>>>>>>> origin/amit
     next_semester = _step_semester(student.semester, +1)
 
     Student.objects.filter(pk=student.pk).update(
         semester=next_semester,
         status="Pending Fee",
     )
+<<<<<<< HEAD
+    # Mark this student as eligible for rollback until their new semester fee is approved
+    cache.set(_promotion_cache_key(student.student_id), previous_semester, timeout=None)
+
+    student.refresh_from_db()
+=======
     student.refresh_from_db()
 
     _log_activity(
@@ -315,13 +390,18 @@ def promote_student(request, student_id):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(StudentSerializer(student).data, status=status.HTTP_200_OK)
 
 
 @api_view(["POST"])
 def approve_pending_fee(request, student_id):
     student = get_object_or_404(Student, pk=student_id)
+<<<<<<< HEAD
+    txn_id = (request.data.get("transaction_id") or "").strip()
+=======
     txn_id = (request.data.get("transaction_id") or request.data.get("txn_id") or "").strip()
+>>>>>>> origin/amit
 
     if not txn_id:
         return Response(
@@ -329,13 +409,22 @@ def approve_pending_fee(request, student_id):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+<<<<<<< HEAD
+    txn = Transaction.objects.filter(transaction_id__iexact=txn_id).first()
+=======
     txn = Transaction.objects.filter(txn_id__iexact=txn_id).first()
+>>>>>>> origin/amit
     if not txn:
         return Response(
             {"ok": False, "reason": "Transaction ID not found."},
             status=status.HTTP_200_OK,
         )
 
+<<<<<<< HEAD
+    if (student.student_name or "").strip().lower() != (txn.student_name or "").strip().lower():
+        return Response(
+            {"ok": False, "reason": "Student name does not match the transaction record."},
+=======
     if (txn.payment_status or "").strip().lower() != "paid":
         return Response(
             {"ok": False, "reason": "Transaction payment status is not Paid."},
@@ -372,18 +461,28 @@ def approve_pending_fee(request, student_id):
                     f"student's current semester ({student.semester or 'N/A'})."
                 ),
             },
+>>>>>>> origin/amit
             status=status.HTTP_200_OK,
         )
 
     today = timezone.localdate()
     cutoff = today - timedelta(days=30)
+<<<<<<< HEAD
+    if not txn.transaction_date or txn.transaction_date < cutoff or txn.transaction_date > today:
+=======
     if not txn.date or txn.date < cutoff or txn.date > today:
+>>>>>>> origin/amit
         return Response(
             {"ok": False, "reason": "Transaction date is not within the last 30 days."},
             status=status.HTTP_200_OK,
         )
 
     Student.objects.filter(pk=student.pk).update(status="Active")
+<<<<<<< HEAD
+    cache.delete(_promotion_cache_key(student.student_id))
+    student.refresh_from_db()
+
+=======
     student.refresh_from_db()
 
     _log_activity(
@@ -393,6 +492,7 @@ def approve_pending_fee(request, student_id):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(
         {
             "ok": True,
@@ -413,6 +513,13 @@ def revert_semester(request, student_id):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+<<<<<<< HEAD
+    previous_semester = cache.get(_promotion_cache_key(student.student_id))
+    if not previous_semester:
+        return Response(
+            {
+                "detail": "Newly admitted students cannot be reverted to a previous semester."
+=======
     current_num = _extract_semester_number(student.semester) or 1
     admission_num = _extract_semester_number(student.admision_sem) or 1
 
@@ -428,16 +535,24 @@ def revert_semester(request, student_id):
                     f"You are a newly admitted student in {student.admision_sem or '1st'} semester, "
                     "so reverting to a previous semester is not allowed."
                 )
+>>>>>>> origin/amit
             },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+<<<<<<< HEAD
+=======
     previous_semester = _format_ordinal(current_num - 1)
 
+>>>>>>> origin/amit
     Student.objects.filter(pk=student.pk).update(
         semester=previous_semester,
         status="Active",
     )
+<<<<<<< HEAD
+    cache.delete(_promotion_cache_key(student.student_id))
+    student.refresh_from_db()
+=======
     student.refresh_from_db()
 
     _log_activity(
@@ -447,6 +562,7 @@ def revert_semester(request, student_id):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(StudentSerializer(student).data, status=status.HTTP_200_OK)
 
 
@@ -496,6 +612,8 @@ def faculty_list(request):
 
     with transaction.atomic():
         faculty_member = serializer.save(faculty_id=_generate_faculty_id())
+<<<<<<< HEAD
+=======
 
     _log_activity(
         text=f"Added faculty member {faculty_member.teacher_name} ({faculty_member.department or 'General'})",
@@ -504,12 +622,15 @@ def faculty_list(request):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(
         FacultySerializer(faculty_member).data,
         status=status.HTTP_201_CREATED,
     )
 
 
+<<<<<<< HEAD
+=======
 @api_view(["PATCH", "PUT"])
 def edit_faculty(request, faculty_id):
     faculty_member = get_object_or_404(Faculty, pk=faculty_id)
@@ -755,6 +876,7 @@ def approve_transaction(request, txn_id):
     return Response(TransactionSerializer(txn_obj).data, status=status.HTTP_200_OK)
 
 
+>>>>>>> origin/amit
 def _department_exam_prefix(department):
     """Return the established subject-code prefix for a department."""
     known_prefixes = {
@@ -850,6 +972,12 @@ def _get_exam_status(exam_date, time_slot, now=None):
 
 @api_view(["GET", "POST"])
 def examination_list(request):
+<<<<<<< HEAD
+    if request.method == "GET":
+        examinations = Examination.objects.all().order_by("exam_id")
+        records = ExaminationSerializer(examinations, many=True).data
+        # Status is calculated at request time; the MySQL table has no status column.
+=======
     department_filter = str(request.query_params.get("department") or "").strip()
     raw_semester_filter = request.query_params.get("semester")
 
@@ -863,9 +991,6 @@ def examination_list(request):
                 examinations = examinations.filter(semester=sem_num)
 
         records = ExaminationSerializer(examinations, many=True).data
-<<<<<<< HEAD
-        # Status is calculated at request time; the MySQL table has no status column.
-=======
 >>>>>>> origin/amit
         for exam, record in zip(examinations, records):
             record["status"] = _get_exam_status(exam.date, exam.time_slot)
@@ -873,8 +998,9 @@ def examination_list(request):
 
 <<<<<<< HEAD
     # The UI's Subject Code maps to the existing examination.exam_id column.
+    data = {
+        "department": str(request.data.get("department") or request.data.get("dept") or "").strip(),
 =======
->>>>>>> origin/amit
     raw_dept = (
         department_filter
         if department_filter
@@ -883,6 +1009,7 @@ def examination_list(request):
 
     data = {
         "department": raw_dept,
+>>>>>>> origin/amit
         "subject": str(request.data.get("subject") or "").strip(),
         "semester": request.data.get("semester"),
         "date": request.data.get("date"),
@@ -954,6 +1081,8 @@ def examination_list(request):
     with transaction.atomic():
         examination = serializer.save()
 
+<<<<<<< HEAD
+=======
     _log_activity(
         text=f"Scheduled {examination.subject} exam ({examination.department}, Sem {examination.semester}) on {examination.date}",
         category="Examinations",
@@ -961,11 +1090,14 @@ def examination_list(request):
         request=request,
     )
 
+>>>>>>> origin/amit
     response_data = ExaminationSerializer(examination).data
     response_data["status"] = _get_exam_status(examination.date, examination.time_slot)
     return Response(response_data, status=status.HTTP_201_CREATED)
 
 
+<<<<<<< HEAD
+=======
 @api_view(["PATCH", "PUT", "DELETE"])
 def examination_detail(request, exam_id):
     examination = get_object_or_404(Examination, pk=exam_id)
@@ -1058,6 +1190,7 @@ def examination_detail(request, exam_id):
     return Response(response_data, status=status.HTTP_200_OK)
 
 
+>>>>>>> origin/amit
 def _generate_notice_id():
     """Generate the next integer primary key for unmanaged notice rows."""
     latest = Notice.objects.order_by("-notice_id").values_list("notice_id", flat=True).first()
@@ -1121,6 +1254,8 @@ def notice_list(request):
             date=timezone.localdate(),
         )
 
+<<<<<<< HEAD
+=======
     _log_activity(
         text=f"Published new {notice.priority} priority notice: {notice.notice_topic}",
         category="Notices",
@@ -1128,12 +1263,16 @@ def notice_list(request):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(NoticeSerializer(notice).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["DELETE"])
 def notice_detail(request, notice_id):
     notice = get_object_or_404(Notice, pk=notice_id)
+<<<<<<< HEAD
+    notice.delete()
+=======
     topic = notice.notice_topic
     notice.delete()
 
@@ -1144,10 +1283,32 @@ def notice_detail(request, notice_id):
         request=request,
     )
 
+>>>>>>> origin/amit
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # ==========================================
+<<<<<<< HEAD
+# DASHBOARD OVERVIEW API
+# ==========================================
+
+@api_view(["GET"])
+def dashboard_overview(request):
+
+    # Real database counts
+    total_students = Student.objects.count()
+
+    total_faculty = Faculty.objects.count()
+
+    # Transaction count will be connected after
+    # adding your actual Transaction model.
+    total_transactions = 0
+
+    # The monthly graph requires the actual date
+    # fields from your Student and Transaction models.
+    monthly_data = []
+
+=======
 # RECENT ACTIVITIES API
 # ==========================================
 
@@ -1257,11 +1418,15 @@ def dashboard_overview(request):
             "transactions": transactions_count,
         })
 
+>>>>>>> origin/amit
     return Response({
         "total_students": total_students,
         "total_faculty": total_faculty,
         "total_transactions": total_transactions,
         "monthly_data": monthly_data,
+<<<<<<< HEAD
+    })
+=======
     })
 
 
@@ -2018,3 +2183,4 @@ def attendance_summary(request):
         })
 
     return Response(result)
+>>>>>>> origin/amit

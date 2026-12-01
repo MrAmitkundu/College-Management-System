@@ -1,6 +1,9 @@
 from django.db import models
 
+<<<<<<< HEAD
+=======
 
+>>>>>>> origin/amit
 # Create your models here.
 class Student(models.Model):
     student_id = models.CharField(primary_key=True, max_length=20)
@@ -13,9 +16,7 @@ class Student(models.Model):
     department = models.CharField(max_length=100, blank=True, null=True)
     semester = models.CharField(max_length=10, blank=True, null=True)
 <<<<<<< HEAD
-    admision_sem = models.CharField(max_length=10, blank=True, null=True, default='1st')
     status = models.CharField(max_length=20, blank=True, null=True)
-    admission_date = models.DateField(blank=True, null=True)
 =======
     admision_sem = models.CharField(max_length=10, blank=True, null=True)
     status = models.CharField(max_length=20, blank=True, null=True)
@@ -37,6 +38,19 @@ class Student(models.Model):
         db_table = 'student'
 
 
+<<<<<<< HEAD
+class Transaction(models.Model):
+    transaction_id = models.CharField(primary_key=True, max_length=50)
+    student_name = models.CharField(max_length=100)
+    transaction_date = models.DateField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'transaction'
+
+
+=======
+>>>>>>> origin/amit
 class Faculty(models.Model):
     faculty_id = models.CharField(primary_key=True, max_length=20)
     teacher_name = models.CharField(max_length=100)
@@ -47,6 +61,11 @@ class Faculty(models.Model):
 
     class Meta:
         managed = False
+<<<<<<< HEAD
+        db_table = 'faculty'    
+
+
+=======
         db_table = 'faculty'
 
 
@@ -65,6 +84,7 @@ class Transaction(models.Model):
         managed = False
         db_table = 'transaction'
 
+>>>>>>> origin/amit
 
 class Examination(models.Model):
     exam_id = models.CharField(primary_key=True, max_length=20)
@@ -77,7 +97,12 @@ class Examination(models.Model):
 
     class Meta:
         managed = False
+<<<<<<< HEAD
+        db_table = 'examination' 
+
+=======
         db_table = 'examination'
+>>>>>>> origin/amit
 
 
 class Notice(models.Model):
@@ -89,6 +114,9 @@ class Notice(models.Model):
 
     class Meta:
         managed = False
+<<<<<<< HEAD
+        db_table = 'notice'
+=======
         db_table = 'notice'
 
 

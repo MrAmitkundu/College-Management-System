@@ -7,9 +7,13 @@ import useFetchData from '../hooks/useFetchData';
 
 const API_URL = 'http://127.0.0.1:8000/api/notice/';
 
+<<<<<<< HEAD
+export default function NoticesView() {
+=======
 export default function NoticesView({ currentUser }) {
   const isStudent = currentUser?.role === 'student';
 
+>>>>>>> origin/amit
   const {
     data: apiNotices,
     loading,
@@ -44,8 +48,11 @@ export default function NoticesView({ currentUser }) {
 
   // Publish notice to Django (single POST request, then refetch).
   const handlePublishNotice = async (newNoticeData) => {
+<<<<<<< HEAD
+=======
     if (isStudent) return;
 
+>>>>>>> origin/amit
     setActionError('');
 
     const response = await fetch(API_URL, {
@@ -74,8 +81,11 @@ export default function NoticesView({ currentUser }) {
 
   // Delete notice using its database ID.
   const handleDeleteNotice = async (noticeId) => {
+<<<<<<< HEAD
+=======
     if (isStudent) return;
 
+>>>>>>> origin/amit
     if (!noticeId) {
       setActionError('Notice ID is missing.');
       return;
@@ -131,6 +141,7 @@ export default function NoticesView({ currentUser }) {
 
       {/* API action error */}
       {actionError && !isStudent && (
+>>>>>>> origin/amit
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
           {actionError}
         </div>
@@ -142,6 +153,18 @@ export default function NoticesView({ currentUser }) {
         loading={loading}
         error={error}
         onRetry={fetchNotices}
+<<<<<<< HEAD
+        onDeleteNotice={handleDeleteNotice}
+        onOpenModal={() => setIsModalOpen(true)}
+      />
+
+      {/* Modal */}
+      <PostNoticeModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onPublishNotice={handlePublishNotice}
+      />
+=======
         onDeleteNotice={!isStudent ? handleDeleteNotice : undefined}
         onOpenModal={!isStudent ? () => setIsModalOpen(true) : undefined}
         canManage={!isStudent}

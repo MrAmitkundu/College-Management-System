@@ -3,11 +3,25 @@ import { Plus } from 'lucide-react';
 
 import ExamCardGrid from '../components/examinations/ExamCardGrid';
 import ScheduleExamModal from '../components/examinations/ScheduleExamModal';
+<<<<<<< HEAD
+=======
 import EditExamModal from '../components/examinations/EditExamModal';
+>>>>>>> origin/amit
 import useFetchData from '../hooks/useFetchData';
 
 const API_URL = 'http://127.0.0.1:8000/api/examination/';
 
+<<<<<<< HEAD
+function getApiError(payload, fallback) {
+  if (!payload) return fallback;
+  if (payload.detail) return payload.detail;
+  return Object.entries(payload)
+    .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+    .join(' ') || fallback;
+}
+
+export default function ExaminationsView() {
+=======
 function extractSemesterNumber(value) {
   if (value === null || value === undefined || value === '') return null;
   const match = String(value).match(/\d+/);
@@ -64,11 +78,18 @@ export default function ExaminationsView({ currentUser }) {
     studentSemesterNum,
   ]);
 
+>>>>>>> origin/amit
   const {
     data: exams = [],
     loading,
     error,
     refetch: fetchExams,
+<<<<<<< HEAD
+  } = useFetchData(API_URL);
+
+  const [selectedDept, setSelectedDept] = useState('All');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+=======
   } = useFetchData(examFetchUrl);
 
   const [selectedDept, setSelectedDept] = useState(
@@ -91,6 +112,7 @@ export default function ExaminationsView({ currentUser }) {
       setSelectedDept('All');
     }
   }, [isFaculty, facultyDepartment, isStudent, studentDepartment]);
+>>>>>>> origin/amit
 
   // Refresh server-calculated statuses regularly so cards change from
   // Scheduled -> On Going -> Exam Finished without a manual page refresh.
@@ -99,6 +121,23 @@ export default function ExaminationsView({ currentUser }) {
     return () => window.clearInterval(intervalId);
   }, [fetchExams]);
 
+<<<<<<< HEAD
+  const departments = useMemo(() => [
+    'All',
+    ...new Set(exams.map((exam) => exam.department).filter(Boolean)),
+  ], [exams]);
+
+  const filteredExams = useMemo(() => {
+    if (selectedDept === 'All') return exams;
+    return exams.filter((exam) => exam.department === selectedDept);
+  }, [exams, selectedDept]);
+
+  const handleScheduleExam = async (examData) => {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(examData),
+=======
   const departments = useMemo(() => {
     if (isFaculty && facultyDepartment) {
       return [facultyDepartment];
@@ -165,6 +204,7 @@ export default function ExaminationsView({ currentUser }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+>>>>>>> origin/amit
     });
 
     const result = await response.json().catch(() => ({}));
@@ -173,6 +213,12 @@ export default function ExaminationsView({ currentUser }) {
     }
 
     await fetchExams();
+<<<<<<< HEAD
+    setSelectedDept('All');
+  };
+
+  const resetFilter = () => setSelectedDept('All');
+=======
     setSelectedDept(
       isFaculty && facultyDepartment ? facultyDepartment : 'All'
     );
@@ -228,11 +274,15 @@ export default function ExaminationsView({ currentUser }) {
         ? studentDepartment
         : 'All'
     );
+>>>>>>> origin/amit
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
+<<<<<<< HEAD
+          <h2 className="text-xl font-bold text-slate-800">Examination Schedule</h2>
+=======
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-bold text-slate-800">
               Examination Schedule
@@ -251,6 +301,7 @@ export default function ExaminationsView({ currentUser }) {
               </span>
             )}
           </div>
+>>>>>>> origin/amit
           <p className="text-xs text-slate-500 mt-0.5">
             {loading
               ? 'Loading examination schedules...'
@@ -308,10 +359,25 @@ export default function ExaminationsView({ currentUser }) {
         </div>
       )}
 
+>>>>>>> origin/amit
       <ExamCardGrid
         exams={filteredExams}
         loading={loading}
         error={error}
+<<<<<<< HEAD
+        onResetFilter={resetFilter}
+        onRetry={fetchExams}
+      />
+
+      <ScheduleExamModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onScheduleExam={handleScheduleExam}
+      />
+    </div>
+  );
+}
+=======
         onResetFilter={!isStudent && !isFaculty ? resetFilter : undefined}
         onRetry={fetchExams}
         onEditExam={!isStudent ? (exam) => setEditingExam(exam) : undefined}
@@ -340,3 +406,4 @@ export default function ExaminationsView({ currentUser }) {
     </div>
   );
 }
+>>>>>>> origin/amit
