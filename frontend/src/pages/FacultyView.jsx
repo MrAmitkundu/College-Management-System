@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/amit
 import React, { useState, useMemo } from 'react';
 import { Filter, Plus } from 'lucide-react';
 
@@ -33,8 +29,6 @@ export default function FacultyView() {
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedRole, setSelectedRole] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
-<<<<<<< HEAD
-=======
   const [editingFaculty, setEditingFaculty] = useState(null);
 >>>>>>> origin/amit
 

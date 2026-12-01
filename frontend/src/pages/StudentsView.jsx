@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-=======
 import React, { useState, useEffect, useMemo } from 'react';
 >>>>>>> origin/amit
 import { Filter, Plus } from 'lucide-react';
@@ -9,28 +6,6 @@ import StudentFilterBar from '../components/students/StudentFilterBar';
 import StudentTable from '../components/students/StudentTable';
 import AddStudentModal from '../components/students/AddStudentModal';
 
-<<<<<<< HEAD
-import useFetchData from "../hooks/useFetchData";
-
-
-// Django API endpoint
-const API_URL = 'http://127.0.0.1:8000/api/student/';
-const DEPARTMENTS_API_URL = 'http://127.0.0.1:8000/api/departments/';
-
-export default function StudentsView() {
-
-  const {
-    data: students,
-    loading,
-    error,
-    refetch: fetchStudents
-  } = useFetchData(API_URL);
-
-  // Existing UI states
-  const [showFilters, setShowFilters] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDept, setSelectedDept] = useState('All');
-=======
 import useFetchData from '../hooks/useFetchData';
 
 const API_URL = 'http://127.0.0.1:8000/api/student/';
@@ -341,7 +316,6 @@ export default function StudentsView({ currentUser }) {
 
           <p className="text-xs text-slate-500 mt-0.5">
             Total No of students : {filteredStudents.length}
->>>>>>> origin/amit
           </p>
         </div>
 
@@ -410,8 +384,6 @@ export default function StudentsView({ currentUser }) {
           departments={departments}
           onReset={resetFilters}
           hasActiveFilters={hasActiveFilters}
-<<<<<<< HEAD
-=======
           lockDepartment={isFaculty && Boolean(facultyDepartment)}
 >>>>>>> origin/amit
         />
@@ -437,7 +409,6 @@ export default function StudentsView({ currentUser }) {
 <<<<<<< HEAD
 =======
         lockedDepartment={isFaculty ? facultyDepartment : ''}
->>>>>>> origin/amit
         onAddStudent={handleAddStudent}
       />
     </div>

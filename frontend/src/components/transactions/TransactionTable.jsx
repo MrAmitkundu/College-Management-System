@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-import React from 'react';
-
-export default function TransactionTable({ transactions, onResetFilters }) {
-=======
 import React, { useState } from 'react';
 import { Trash2, CheckCircle2 } from 'lucide-react';
 
@@ -40,7 +35,6 @@ export default function TransactionTable({
     }
   };
 
->>>>>>> origin/amit
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
@@ -48,48 +42,16 @@ export default function TransactionTable({
           <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
             <th className="py-3 px-4">Txn ID</th>
             <th className="py-3 px-4">Student</th>
-<<<<<<< HEAD
-            <th className="py-3 px-4">Payment Type</th>
-            <th className="py-3 px-4">Amount</th>
-            <th className="py-3 px-4">Date</th>
-            <th className="py-3 px-4">Status</th>
-=======
             <th className="py-3 px-4">Dept / Sem</th>
             <th className="py-3 px-4">Payment Type</th>
             <th className="py-3 px-4">Amount</th>
             <th className="py-3 px-4">Date</th>
             <th className="py-3 px-4 w-28">Status</th>
             <th className="py-3 px-4 w-44">Action</th>
->>>>>>> origin/amit
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 text-sm">
           {transactions.length > 0 ? (
-<<<<<<< HEAD
-            transactions.map((txn) => (
-              <tr key={txn.id} className="hover:bg-slate-50/80 transition">
-                <td className="py-3.5 px-4 font-semibold text-[#F58A07]">{txn.id}</td>
-                <td className="py-3.5 px-4 font-medium text-slate-800">{txn.student}</td>
-                <td className="py-3.5 px-4 text-slate-600">{txn.type}</td>
-                <td className="py-3.5 px-4 font-semibold text-slate-800">{txn.amount}</td>
-                <td className="py-3.5 px-4 text-slate-500 text-xs">{txn.date}</td>
-                <td className="py-3.5 px-4">
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                      txn.status === 'Paid'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-amber-50 text-amber-700'
-                    }`}
-                  >
-                    {txn.status}
-                  </span>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={6} className="py-10 text-center text-sm text-slate-500">
-=======
             transactions.map((txn) => {
               const isPending = (txn.status || '').trim().toLowerCase() === 'pending';
               const isConfirming = confirmDeleteId === txn.id;
@@ -176,7 +138,6 @@ export default function TransactionTable({
           ) : (
             <tr>
               <td colSpan={8} className="py-10 text-center text-sm text-slate-500">
->>>>>>> origin/amit
                 No transactions match your search or status filter.{' '}
                 <button
                   type="button"

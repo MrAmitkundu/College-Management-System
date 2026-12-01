@@ -286,10 +286,6 @@ export default function Sidebar({
         </button>
 
         {sidebarOpen && (
-<<<<<<< HEAD
-          <div className="mt-4 px-3 pb-2">
-            <p className="font-serif italic text-sm text-blue-100/80 leading-relaxed">
-=======
           <div className="mt-3 px-3 pb-1">
             <p className="font-serif italic text-xs sm:text-sm text-blue-100/80 leading-relaxed">
 >>>>>>> origin/amit

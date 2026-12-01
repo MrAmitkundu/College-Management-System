@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/amit
 import React, { useState, useEffect } from 'react';
 
 import {

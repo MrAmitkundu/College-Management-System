@@ -189,7 +189,6 @@ export default function NoticeList({
             Post the first notice
           </button>
         )}
->>>>>>> origin/amit
       </div>
     );
   }

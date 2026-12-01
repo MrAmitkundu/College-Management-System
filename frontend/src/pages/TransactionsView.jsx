@@ -1,38 +1,9 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-import { Plus, Search, Filter } from 'lucide-react';
-import { transactionsList as initialTransactions } from '../data/mockData';
-=======
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Search, Filter } from 'lucide-react';
->>>>>>> origin/amit
 import TransactionSummaryCards from '../components/transactions/TransactionSummaryCards';
 import TransactionTable from '../components/transactions/TransactionTable';
 import AddTransactionModal from '../components/transactions/AddTransactionModal';
 
-<<<<<<< HEAD
-export default function TransactionsView() {
-  const [transactions, setTransactions] = useState(initialTransactions);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const filteredTxns = transactions.filter((txn) => {
-    const matchesSearch =
-      txn.student.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.id.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'All' || txn.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const handleAddTransaction = (newTxnData) => {
-    const newTxn = {
-      id: `TXN-${501 + transactions.length}`,
-      ...newTxnData,
-      date: 'Nov 17, 2026',
-    };
-    setTransactions([newTxn, ...transactions]);
-=======
 const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
 function formatCurrency(amount) {
@@ -205,7 +176,6 @@ export default function TransactionsView() {
     }
 
     setTransactions((prev) => prev.filter((txn) => txn.id !== txnId));
->>>>>>> origin/amit
   };
 
   const resetFilters = () => {
@@ -215,15 +185,11 @@ export default function TransactionsView() {
 
   return (
     <div className="space-y-6">
-<<<<<<< HEAD
-      <TransactionSummaryCards totalCount={transactions.length} />
-=======
       <TransactionSummaryCards
         totalCollected={summaryStats.totalCollected}
         pendingDues={summaryStats.pendingDues}
         totalCount={summaryStats.completedCount}
       />
->>>>>>> origin/amit
 
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -241,11 +207,7 @@ export default function TransactionsView() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-<<<<<<< HEAD
-                placeholder="Search ID or student..."
-=======
                 placeholder="Search ID, student, dept..."
->>>>>>> origin/amit
                 className="pl-8 pr-3 py-2 bg-[#F4F7FE] border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/30"
               />
             </div>
@@ -278,9 +240,6 @@ export default function TransactionsView() {
           </div>
         </div>
 
-<<<<<<< HEAD
-        <TransactionTable transactions={filteredTxns} onResetFilters={resetFilters} />
-=======
         {errorMsg && (
           <div className="mb-4 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-medium">
             {errorMsg}
@@ -297,7 +256,6 @@ export default function TransactionsView() {
             onApproveTransaction={handleApproveTransaction}
           />
         )}
->>>>>>> origin/amit
       </div>
 
       <AddTransactionModal

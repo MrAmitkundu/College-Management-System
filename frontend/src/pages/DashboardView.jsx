@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/amit
 import React, { useState, useEffect, useCallback } from 'react';
 
 import {
@@ -955,7 +951,6 @@ export default function DashboardView({ onNavigate }) {
               ))}
             </div>
           )}
->>>>>>> origin/amit
         </div>
       </div>
     </div>

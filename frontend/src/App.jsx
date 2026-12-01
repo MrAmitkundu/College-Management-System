@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-import React, { useState } from 'react';
-=======
 import React, { useState, useEffect, useCallback } from 'react';
 >>>>>>> origin/amit
 
@@ -22,18 +18,10 @@ import TransactionsView from './pages/TransactionsView';
 =======
 import AcademicsView from './pages/AcademicsView';
 import AttendanceView from './pages/AttendanceView';
->>>>>>> origin/amit
 import ExaminationsView from './pages/ExaminationsView';
 import NoticesView from './pages/NoticesView';
 import ReportsView from './pages/ReportsView';
 import AiAnalyticsView from './pages/AiAnalyticsView';
-<<<<<<< HEAD
-import SettingsView from './pages/SettingsView';
-
-export default function App() {
-  const [activeNav, setActiveNav] = useState('Dashboard');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-=======
 import ActivitiesView from './pages/ActivitiesView';
 
 const AUTH_STORAGE_KEY = 'bb_college_auth_user';
@@ -270,17 +258,10 @@ export default function App() {
   if (!currentUser) {
     return <LoginView onLoginSuccess={handleLoginSuccess} />;
   }
->>>>>>> origin/amit
 
   const renderMainContent = () => {
     switch (activeNav) {
       case 'Dashboard':
-<<<<<<< HEAD
-        return <DashboardView onNavigate={setActiveNav} />;
-
-      case 'Students':
-        return <StudentsView />;
-=======
         return <DashboardView onNavigate={handleNavigate} />;
 
       case 'My Profile':
@@ -350,14 +331,10 @@ export default function App() {
         ) : (
           <DashboardView onNavigate={handleNavigate} />
         );
->>>>>>> origin/amit
     }
   };
 
   return (
-<<<<<<< HEAD
-    <div className="min-h-screen overflow-hidden bg-[#F4F7FE] text-slate-800">
-=======
     <div
       className="
         min-h-dvh

@@ -310,19 +310,6 @@ export default function ExaminationsView({ currentUser }) {
         </div>
 
         <div className="flex items-center gap-3">
-<<<<<<< HEAD
-          <select value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)} className="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer">
-            {departments.map((department) => <option key={department} value={department}>{department === 'All' ? 'All Departments' : department}</option>)}
-          </select>
-
-          <button type="button" onClick={() => setIsModalOpen(true)} className="px-4 py-2 text-xs font-semibold text-white bg-[#1464F6] hover:bg-blue-700 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-            <Plus className="w-4 h-4" />
-            Schedule Exam
-          </button>
-        </div>
-      </div>
-
-=======
           {isStudent ? (
             <span className="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl border border-slate-200/80">
               {studentDepartment || 'My Department'}

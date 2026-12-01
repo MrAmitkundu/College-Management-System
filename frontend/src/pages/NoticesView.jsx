@@ -127,20 +127,6 @@ export default function NoticesView({ currentUser }) {
           </div>
         </div>
 
-<<<<<<< HEAD
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2 text-xs font-semibold text-white bg-[#1464F6] hover:bg-blue-700 rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Post New Notice
-        </button>
-      </div>
-
-      {/* API action error */}
-      {actionError && (
-=======
         {!isStudent && (
           <button
             type="button"
@@ -192,7 +178,6 @@ export default function NoticesView({ currentUser }) {
           onPublishNotice={handlePublishNotice}
         />
       )}
->>>>>>> origin/amit
     </div>
   );
 }

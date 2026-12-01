@@ -1,33 +1,3 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-import { X } from 'lucide-react';
-
-export default function AddTransactionModal({ isOpen, onClose, onAddTransaction }) {
-  const [formData, setFormData] = useState({
-    student: '',
-    type: 'Semester Fee',
-    amount: '',
-    status: 'Paid',
-  });
-
-  if (!isOpen) return null;
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!formData.student.trim() || !formData.amount.trim()) return;
-
-    onAddTransaction({
-      student: formData.student.trim(),
-      type: formData.type,
-      amount: formData.amount.startsWith('₹') ? formData.amount.trim() : `₹${formData.amount.trim()}`,
-      status: formData.status,
-    });
-
-    setFormData({ student: '', type: 'Semester Fee', amount: '', status: 'Paid' });
-    onClose();
-  };
-
-=======
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Search, CheckCircle2, Lock } from 'lucide-react';
 
@@ -193,7 +163,6 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
     !formData.student_id &&
     (isIdSearch ? trimmedQuery.length >= 1 : trimmedQuery.length >= 3);
 
->>>>>>> origin/amit
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
       <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-slate-100">
@@ -209,20 +178,6 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-<<<<<<< HEAD
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Student Name & ID *
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Priya Sen (STU-1005)"
-              value={formData.student}
-              onChange={(e) => setFormData({ ...formData, student: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F7FE] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:bg-white"
-            />
-=======
           {formError && (
             <div className="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-medium">
               {formError}
@@ -364,7 +319,6 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
                 className="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 cursor-not-allowed"
               />
             </div>
->>>>>>> origin/amit
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -373,13 +327,8 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
                 Fee Category
               </label>
               <select
-<<<<<<< HEAD
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-=======
                 value={formData.payment_type}
                 onChange={(e) => setFormData({ ...formData, payment_type: e.target.value })}
->>>>>>> origin/amit
                 className="w-full px-3 py-2.5 bg-[#F4F7FE] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:bg-white"
               >
                 <option value="Semester Fee">Semester Fee</option>
@@ -394,17 +343,11 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
                 Amount (₹) *
               </label>
               <input
-<<<<<<< HEAD
-                type="text"
-                required
-                placeholder="e.g. 18,500"
-=======
                 type="number"
                 step="0.01"
                 min="1"
                 required
                 placeholder="e.g. 18500"
->>>>>>> origin/amit
                 value={formData.amount}
                 onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-[#F4F7FE] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:bg-white"
@@ -417,13 +360,8 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
               Payment Status
             </label>
             <select
-<<<<<<< HEAD
-              value={formData.status}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-=======
               value={formData.payment_status}
               onChange={(e) => setFormData({ ...formData, payment_status: e.target.value })}
->>>>>>> origin/amit
               className="w-full px-3 py-2.5 bg-[#F4F7FE] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:bg-white"
             >
               <option value="Paid">Paid</option>
@@ -435,26 +373,17 @@ export default function AddTransactionModal({ isOpen, onClose, onAddTransaction 
             <button
               type="button"
               onClick={onClose}
-<<<<<<< HEAD
-=======
               disabled={submitting}
->>>>>>> origin/amit
               className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-<<<<<<< HEAD
-              className="px-5 py-2 text-xs font-semibold text-white bg-[#F58A07] hover:bg-amber-600 rounded-xl shadow-sm cursor-pointer"
-            >
-              Save Receipt
-=======
               disabled={submitting}
               className="px-5 py-2 text-xs font-semibold text-white bg-[#F58A07] hover:bg-amber-600 rounded-xl shadow-sm cursor-pointer disabled:opacity-60"
             >
               {submitting ? 'Saving...' : 'Save Receipt'}
->>>>>>> origin/amit
             </button>
           </div>
         </form>
