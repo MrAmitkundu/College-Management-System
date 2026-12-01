@@ -27,6 +27,7 @@ export default function MarksModal({
     return students.find((s) => String(s.student_id) === String(markForm.student)) || null;
   }, [students, markForm.student]);
 
+<<<<<<< HEAD
   // Rule 1: Only allow semesters <= student's current semester
   const eligibleSemesters = useMemo(() => {
     if (!selectedStudent) return semesters;
@@ -51,6 +52,75 @@ export default function MarksModal({
   }, [subjects, markForm.semester, selectedStudent]);
 
   // Rule 2: Track subject IDs that already have marks recorded for this student
+=======
+  // Rule 1: Allow all declared semesters from student's admission semester up to current semester
+  // (e.g., for a Sem 3 student admitted in Sem 1: Sem 1 (2025-2026), Sem 2 (2025-2026), Sem 3 (2026-2027))
+  const eligibleSemesters = useMemo(() => {
+    if (!selectedStudent) return semesters;
+
+    const currentSemNum = parseSemesterNumber(
+      selectedStudent.semester_number ?? selectedStudent.semester
+    );
+    const admissionSemNum =
+      parseSemesterNumber(selectedStudent.admision_sem_number ?? selectedStudent.admision_sem) || 1;
+
+    return semesters
+      .filter((sem) => {
+        const semNum = Number(sem.semester_number);
+        if (!semNum) return false;
+        if (currentSemNum && (semNum < admissionSemNum || semNum > currentSemNum)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const semDiff = Number(a.semester_number) - Number(b.semester_number);
+        if (semDiff !== 0) return semDiff;
+        return String(a.academic_year || '').localeCompare(String(b.academic_year || ''));
+      });
+  }, [semesters, selectedStudent]);
+
+  // Find the selected semester object so we can match both semester_id and semester_number
+  const selectedSemesterObj = useMemo(() => {
+    if (!markForm.semester) return null;
+    return (
+      semesters.find(
+        (sem) =>
+          String(sem.semester_id) === String(markForm.semester) ||
+          String(sem.id) === String(markForm.semester)
+      ) || null
+    );
+  }, [semesters, markForm.semester]);
+
+  // Rule 2: Filter subjects by selected semester AND student's exact department
+  const modalFilteredSubjects = useMemo(() => {
+    if (!markForm.semester || !selectedStudent) return [];
+
+    const studentDept = String(selectedStudent.department || '').trim().toLowerCase();
+    const targetSemNum =
+      selectedSemesterObj?.semester_number ?? parseSemesterNumber(markForm.semester);
+
+    return subjects.filter((s) => {
+      const subjectDept = String(s.department_name ?? s.department ?? '')
+        .trim()
+        .toLowerCase();
+      if (!studentDept || subjectDept !== studentDept) return false;
+
+      const subSemId = s.semester_id ?? s.semester;
+      const idMatch = subSemId !== undefined && String(subSemId) === String(markForm.semester);
+
+      const subSemNum =
+        s.semester_number ??
+        parseSemesterNumber(s.semester_name ?? s.semester_label ?? s.semester);
+      const numMatch =
+        targetSemNum !== null && subSemNum !== null && Number(subSemNum) === Number(targetSemNum);
+
+      return idMatch || numMatch;
+    });
+  }, [subjects, markForm.semester, selectedStudent, selectedSemesterObj]);
+
+  // Rule 3: Track subject IDs that already have marks recorded for this student
+>>>>>>> origin/amit
   const gradedSubjectIds = useMemo(() => {
     if (!markForm.student) return new Set();
     const ids = marksList
@@ -92,6 +162,12 @@ export default function MarksModal({
   const studentCurrentSem = selectedStudent
     ? parseSemesterNumber(selectedStudent.semester_number ?? selectedStudent.semester)
     : null;
+<<<<<<< HEAD
+=======
+  const studentAdmissionSem = selectedStudent
+    ? parseSemesterNumber(selectedStudent.admision_sem_number ?? selectedStudent.admision_sem) || 1
+    : 1;
+>>>>>>> origin/amit
 
   return (
     <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -122,8 +198,15 @@ export default function MarksModal({
             />
             {selectedStudent && studentCurrentSem && (
               <p className="text-xs text-slate-500 mt-1">
+<<<<<<< HEAD
                 Current Semester: <strong className="text-slate-700">Sem {studentCurrentSem}</strong>{' '}
                 (Only Sem 1{studentCurrentSem > 1 ? ` to Sem ${studentCurrentSem}` : ''} allowed)
+=======
+                Department: <strong className="text-slate-700">{selectedStudent.department}</strong>{' '}
+                • Current Semester: <strong className="text-slate-700">Sem {studentCurrentSem}</strong>{' '}
+                (Sem {studentAdmissionSem}
+                {studentCurrentSem > studentAdmissionSem ? ` to Sem ${studentCurrentSem}` : ''} allowed)
+>>>>>>> origin/amit
               </p>
             )}
           </div>

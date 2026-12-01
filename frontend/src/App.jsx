@@ -79,7 +79,10 @@ const ROLE_ALLOWED_NAVS = {
     'Examinations',
     'Notices',
     'Reports',
+<<<<<<< HEAD
     'AI Analytics',
+=======
+>>>>>>> origin/amit
     'Settings',
     'Activities',
   ],
@@ -90,7 +93,10 @@ const ROLE_ALLOWED_NAVS = {
     'Attendance',
     'Examinations',
     'Notices',
+<<<<<<< HEAD
     'Reports',
+=======
+>>>>>>> origin/amit
     'AI Analytics',
     'Activities',
   ],
@@ -238,6 +244,21 @@ export default function App() {
     window.history.pushState({ page: 'login' }, '', '/login');
   };
 
+<<<<<<< HEAD
+=======
+  const handleStudentProfileUpdated = useCallback((updatedProfile) => {
+    setCurrentUser((prev) => {
+      if (!prev) return prev;
+      const nextUser = {
+        ...prev,
+        profile: updatedProfile,
+      };
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      return nextUser;
+    });
+  }, []);
+
+>>>>>>> origin/amit
   // Show Login Page if no user is authenticated
   if (!currentUser) {
     return <LoginView onLoginSuccess={handleLoginSuccess} />;
@@ -249,7 +270,16 @@ export default function App() {
         return <DashboardView onNavigate={handleNavigate} />;
 
       case 'My Profile':
+<<<<<<< HEAD
         return <StudentProfileView student={currentUser.profile} />;
+=======
+        return (
+          <StudentProfileView
+            student={currentUser.profile}
+            onStudentUpdated={handleStudentProfileUpdated}
+          />
+        );
+>>>>>>> origin/amit
 
       case 'Students':
         return <StudentsView currentUser={currentUser} />;
@@ -276,7 +306,11 @@ export default function App() {
         return <ReportsView />;
 
       case 'AI Analytics':
+<<<<<<< HEAD
         return <AiAnalyticsView />;
+=======
+        return <AiAnalyticsView currentUser={currentUser} />;
+>>>>>>> origin/amit
 
       case 'Settings':
         return <SettingsView />;
@@ -286,7 +320,14 @@ export default function App() {
 
       default:
         return currentUser.role === 'student' ? (
+<<<<<<< HEAD
           <StudentProfileView student={currentUser.profile} />
+=======
+          <StudentProfileView
+            student={currentUser.profile}
+            onStudentUpdated={handleStudentProfileUpdated}
+          />
+>>>>>>> origin/amit
         ) : (
           <DashboardView onNavigate={handleNavigate} />
         );

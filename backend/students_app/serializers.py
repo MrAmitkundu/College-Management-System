@@ -15,6 +15,10 @@ from .models import (
     AttendanceSession,
     AttendanceRecord,
     StudentInternship,
+<<<<<<< HEAD
+=======
+    StudentPlacementProfile,
+>>>>>>> origin/amit
 )
 
 
@@ -29,9 +33,44 @@ class StudentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Student
         fields = '__all__'
+<<<<<<< HEAD
         # The API generates student_id and controls status, admission_date, and admision_sem.
         read_only_fields = ['student_id', 'status', 'admission_date', 'admision_sem', 'can_revert']
 
+=======
+        read_only_fields = ['student_id', 'status', 'admission_date', 'admision_sem', 'can_revert']
+
+    def to_internal_value(self, data):
+        mutable = data.copy() if hasattr(data, "copy") else dict(data)
+
+        for num_field in ("commute_time_mins", "self_study_hours_weekly", "ssc_marks", "hsc_marks"):
+            if num_field in mutable and mutable[num_field] == "":
+                mutable[num_field] = None
+
+        if "hostel_resident" in mutable:
+            val = mutable["hostel_resident"]
+            if val in ("", None):
+                mutable["hostel_resident"] = None
+            elif isinstance(val, bool):
+                mutable["hostel_resident"] = 1 if val else 0
+            elif str(val).strip().lower() in {"1", "true", "yes"}:
+                mutable["hostel_resident"] = 1
+            elif str(val).strip().lower() in {"0", "false", "no"}:
+                mutable["hostel_resident"] = 0
+
+        for yn_field in ("internet_access", "tutoring", "sports"):
+            if yn_field in mutable and mutable[yn_field] is not None:
+                val = str(mutable[yn_field]).strip().lower()
+                if val in {"yes", "true", "1"}:
+                    mutable[yn_field] = "Yes"
+                elif val in {"no", "false", "0"}:
+                    mutable[yn_field] = "No"
+                elif val == "":
+                    mutable[yn_field] = None
+
+        return super().to_internal_value(mutable)
+
+>>>>>>> origin/amit
     def get_can_revert(self, obj):
         is_pending = (obj.status or "").strip().lower() == "pending fee"
         if not is_pending:
@@ -39,8 +78,11 @@ class StudentSerializer(serializers.ModelSerializer):
 
         current_num = _extract_sem_number(obj.semester, default=1)
         admission_num = _extract_sem_number(obj.admision_sem, default=1)
+<<<<<<< HEAD
 
         # True only if the student has been promoted higher than their admission semester
+=======
+>>>>>>> origin/amit
         return current_num > admission_num
 
 
@@ -197,6 +239,43 @@ class StudentInternshipSerializer(serializers.ModelSerializer):
         ]
 
 
+<<<<<<< HEAD
+=======
+class StudentPlacementProfileSerializer(serializers.ModelSerializer):
+    student_name = serializers.CharField(source='student.student_name', read_only=True)
+    student_department = serializers.CharField(source='student.department', read_only=True)
+    student_semester = serializers.CharField(source='student.semester', read_only=True)
+
+    class Meta:
+        model = StudentPlacementProfile
+        fields = [
+            'placement_profile_id',
+            'student',
+            'student_name',
+            'student_department',
+            'student_semester',
+            'projects_count',
+            'workshops_certifications_count',
+            'aptitude_test_score',
+            'extracurricular_count',
+            'placement_training',
+            'updated_at',
+        ]
+        read_only_fields = ['placement_profile_id', 'updated_at']
+
+    def to_internal_value(self, data):
+        mutable = data.copy() if hasattr(data, "copy") else dict(data)
+        if "aptitude_test_score" in mutable and mutable["aptitude_test_score"] == "":
+            mutable["aptitude_test_score"] = None
+        for int_field in ("projects_count", "workshops_certifications_count", "extracurricular_count"):
+            if int_field in mutable and mutable[int_field] in ("", None):
+                mutable[int_field] = 0
+        if "placement_training" in mutable and not str(mutable["placement_training"]).strip():
+            mutable["placement_training"] = "No"
+        return super().to_internal_value(mutable)
+
+
+>>>>>>> origin/amit
 class AttendanceSessionSerializer(serializers.ModelSerializer):
     subject_code = serializers.CharField(source='subject.subject_code', read_only=True)
     subject_name = serializers.CharField(source='subject.subject_name', read_only=True)

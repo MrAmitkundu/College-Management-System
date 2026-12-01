@@ -7,4 +7,11 @@ __pycache__/
 # Django
 *.log
 .env
+<<<<<<< HEAD
 db.sqlite3
+=======
+db.sqlite3
+ai_ml/trained/*.pkl
+
+ai_ml/trained/*.pkl
+>>>>>>> origin/amit

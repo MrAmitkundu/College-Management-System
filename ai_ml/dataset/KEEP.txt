@@ -1,0 +1,4 @@
+Place the three supplied CSV datasets in this folder:
+Attendance_Prediction.csv
+placementdata.csv
+Student_performance_data _.csv

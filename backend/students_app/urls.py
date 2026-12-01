@@ -1,5 +1,12 @@
+<<<<<<< HEAD
 from django.urls import path
 from . import views
+=======
+
+from django.urls import path
+from . import views
+from . import ai_views
+>>>>>>> origin/amit
 
 urlpatterns = [
     # Authentication API
@@ -40,16 +47,47 @@ urlpatterns = [
         name="dashboard-overview"
     ),
 
+<<<<<<< HEAD
     # Academic Details (Marks & Internships) API
+=======
+    # Academic Details (Marks, Internships & Placement Profile) API
+>>>>>>> origin/amit
     path("academics/metadata/", views.academic_metadata, name="academic-metadata"),
     path("academics/marks/", views.student_marks_list_create, name="student-marks-list-create"),
     path("academics/marks/<int:marks_id>/", views.student_marks_detail, name="student-marks-detail"),
     path("academics/internships/", views.student_internship_list_create, name="student-internship-list-create"),
     path("academics/internships/<int:internship_id>/", views.student_internship_detail, name="student-internship-detail"),
+<<<<<<< HEAD
+=======
+    path("academics/placement-profiles/", views.student_placement_profile_list_create, name="student-placement-profile-list-create"),
+    path("academics/placement-profiles/<int:profile_id>/", views.student_placement_profile_detail, name="student-placement-profile-detail"),
+>>>>>>> origin/amit
 
     # Attendance API
     path("attendance/sessions/", views.attendance_sessions_view, name="attendance-sessions"),
     path("attendance/sessions/<int:session_id>/records/", views.attendance_session_records, name="attendance-session-records"),
     path("attendance/sessions/<int:session_id>/update/", views.attendance_session_update_records, name="attendance-session-update"),
     path("attendance/summary/", views.attendance_summary, name="attendance-summary"),
+<<<<<<< HEAD
 ]
+=======
+
+    # ========================================================
+    # AI PREDICTION API
+    # ========================================================
+
+    # Individual student AI predictions
+    path(
+        "ai/student/<str:student_id>/",
+        ai_views.ai_student,
+        name="ai-student"
+    ),
+
+    # College / Faculty AI summary
+    path(
+        "ai/summary/",
+        ai_views.ai_college_summary,
+        name="ai-summary"
+    ),
+]
+>>>>>>> origin/amit
