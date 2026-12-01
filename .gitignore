@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+*.log
+.env
+db.sqlite3
+ai_ml/trained/*.pkl
+
+ai_ml/trained/*.pkl
