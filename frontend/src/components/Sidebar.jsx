@@ -27,8 +27,8 @@ const allNavItems = [
   { name: 'Attendance', icon: CalendarCheck, roles: ['faculty', 'student'] },
   { name: 'Examinations', icon: FileCheck, roles: ['admin', 'faculty', 'student'] },
   { name: 'Notices', icon: Bell, roles: ['admin', 'faculty', 'student'] },
-  { name: 'Reports', icon: BarChart2, roles: ['admin', 'faculty'] },
-  { name: 'AI Analytics', icon: BrainCircuit, roles: ['admin', 'faculty', 'student'] },
+  { name: 'Reports', icon: BarChart2, roles: ['admin'] },
+  { name: 'AI Analytics', icon: BrainCircuit, roles: ['faculty', 'student'] },
 ];
 
 export default function Sidebar({

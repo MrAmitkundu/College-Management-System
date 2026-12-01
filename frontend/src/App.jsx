@@ -79,7 +79,6 @@ const ROLE_ALLOWED_NAVS = {
     'Examinations',
     'Notices',
     'Reports',
-    'AI Analytics',
     'Settings',
     'Activities',
   ],
@@ -90,7 +89,6 @@ const ROLE_ALLOWED_NAVS = {
     'Attendance',
     'Examinations',
     'Notices',
-    'Reports',
     'AI Analytics',
     'Activities',
   ],
@@ -293,7 +291,7 @@ export default function App() {
         return <ReportsView />;
 
       case 'AI Analytics':
-        return <AiAnalyticsView />;
+        return <AiAnalyticsView currentUser={currentUser} />;
 
       case 'Settings':
         return <SettingsView />;
