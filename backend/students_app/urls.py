@@ -1,5 +1,7 @@
+
 from django.urls import path
 from . import views
+from . import ai_views
 
 urlpatterns = [
     # Authentication API
@@ -54,4 +56,22 @@ urlpatterns = [
     path("attendance/sessions/<int:session_id>/records/", views.attendance_session_records, name="attendance-session-records"),
     path("attendance/sessions/<int:session_id>/update/", views.attendance_session_update_records, name="attendance-session-update"),
     path("attendance/summary/", views.attendance_summary, name="attendance-summary"),
+
+    # ========================================================
+    # AI PREDICTION API
+    # ========================================================
+
+    # Individual student AI predictions
+    path(
+        "ai/student/<str:student_id>/",
+        ai_views.ai_student,
+        name="ai-student"
+    ),
+
+    # College / Faculty AI summary
+    path(
+        "ai/summary/",
+        ai_views.ai_college_summary,
+        name="ai-summary"
+    ),
 ]
