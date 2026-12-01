@@ -192,14 +192,7 @@ export default function DashboardView({ onNavigate }) {
   ];
 
   return (
-    <div
-      className="
-        flex flex-col gap-4
-        xl:h-[calc(100vh-200px)]
-        xl:min-h-0
-        xl:gap-3
-      "
-    >
+    <div className="flex flex-col gap-3.5 sm:gap-4">
       {/* Hero Banner */}
       <div
         className="
@@ -209,7 +202,7 @@ export default function DashboardView({ onNavigate }) {
           shadow-md
           h-36
           sm:h-40
-          xl:h-[140px]
+          xl:h-[136px]
           shrink-0
           flex items-center
         "
@@ -223,17 +216,17 @@ export default function DashboardView({ onNavigate }) {
         <div className="absolute inset-0 bg-gradient-to-r from-[#09327A] via-[#0F49AC]/95 to-transparent" />
 
         <div className="relative z-10 px-6 sm:px-8 max-w-2xl text-white">
-          <h2 className="text-xl sm:text-2xl xl:text-2xl font-bold leading-snug">
+          <h2 className="text-xl sm:text-2xl font-bold leading-snug">
             Welcome to
             <br />
             B.B. College Management System
           </h2>
 
-          <p className="text-blue-100 text-xs sm:text-sm mt-2">
+          <p className="text-blue-100 text-xs sm:text-sm mt-1.5">
             Smart Management. Better Education.
           </p>
 
-          <div className="w-11 h-1 bg-amber-400 rounded-full mt-3" />
+          <div className="w-11 h-1 bg-amber-400 rounded-full mt-2.5" />
         </div>
       </div>
 
@@ -362,25 +355,23 @@ export default function DashboardView({ onNavigate }) {
           grid-cols-1
           lg:grid-cols-12
           gap-3
-          xl:flex-1
-          xl:min-h-0
+          items-stretch
         "
       >
         {/* College Overview Chart */}
         <div
           className="
             lg:col-span-7
-            xl:flex-[1.7]
             bg-white
             rounded-2xl
             p-4
             shadow-sm
             border border-slate-100
-            xl:min-h-0
             flex flex-col
+            min-w-0
           "
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 shrink-0">
             <div className="flex items-center gap-2">
               <BarChart2 className="w-5 h-5 text-[#092147]" />
 
@@ -389,7 +380,7 @@ export default function DashboardView({ onNavigate }) {
               </h3>
             </div>
 
-            <span className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+            <span className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1">
               All Sessions (6-Month Intervals)
             </span>
           </div>
@@ -406,7 +397,7 @@ export default function DashboardView({ onNavigate }) {
             </div>
           </div>
 
-          <div className="h-48 xl:flex-1 xl:min-h-0 w-full">
+          <div className="h-56 sm:h-60 xl:h-[235px] w-full min-w-0">
             {dashboardLoading ? (
               <div className="h-full flex items-center justify-center text-xs text-slate-400">
                 Loading graph data...
@@ -548,18 +539,17 @@ export default function DashboardView({ onNavigate }) {
         <div
           className="
             lg:col-span-5
-            xl:flex-1
             bg-white
             rounded-2xl
             p-4
             shadow-sm
             border border-slate-100
             flex flex-col
-            min-h-0
-            overflow-hidden
+            min-w-0
+            min-h-[260px]
           "
         >
-          <div className="flex items-center justify-between mb-3 shrink-0">
+          <div className="flex items-center justify-between mb-2.5 shrink-0">
             <div className="flex items-center gap-2">
               <Bell className="w-5 h-5 text-[#1464F6]" />
 
@@ -594,7 +584,7 @@ export default function DashboardView({ onNavigate }) {
           )}
 
           {!noticeLoading && noticeError && (
-            <div className="flex-1 flex flex-col items-center justify-center text-center">
+            <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
               <AlertCircle className="w-6 h-6 text-red-400 mb-2" />
 
               <p className="text-xs text-slate-500">
@@ -615,7 +605,7 @@ export default function DashboardView({ onNavigate }) {
           {!noticeLoading &&
             !noticeError &&
             notices.length === 0 && (
-              <div className="flex-1 flex flex-col items-center justify-center text-center">
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
                 <Bell className="w-7 h-7 text-slate-300 mb-2" />
 
                 <p className="text-xs text-slate-500">
@@ -627,7 +617,7 @@ export default function DashboardView({ onNavigate }) {
           {!noticeLoading &&
             !noticeError &&
             notices.length > 0 && (
-              <div className="flex-1 min-h-0 overflow-hidden divide-y divide-slate-100">
+              <div className="flex-1 divide-y divide-slate-100">
                 {notices.slice(0, 6).map((notice) => {
                   const topic =
                     notice.topic ||
@@ -653,8 +643,6 @@ export default function DashboardView({ onNavigate }) {
                       key={notice.notice_id ?? notice.id}
                       className="
                         h-[42px]
-                        min-h-[42px]
-                        max-h-[42px]
                         flex
                         items-center
                         gap-3
@@ -713,14 +701,12 @@ export default function DashboardView({ onNavigate }) {
           grid-cols-1
           lg:grid-cols-12
           gap-3
-          xl:min-h-0
         "
       >
         {/* Quick Actions */}
         <div
           className="
             lg:col-span-7
-            xl:flex-[1.7]
             bg-white
             rounded-2xl
             p-4
@@ -728,7 +714,7 @@ export default function DashboardView({ onNavigate }) {
             border border-slate-100
           "
         >
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-2 mb-3.5">
             <Zap className="w-5 h-5 text-[#1464F6] fill-[#1464F6]" />
 
             <h3 className="font-bold text-slate-800 text-sm">
@@ -797,7 +783,6 @@ export default function DashboardView({ onNavigate }) {
         <div
           className="
             lg:col-span-5
-            xl:flex-1
             bg-white
             rounded-2xl
             p-4
@@ -805,7 +790,7 @@ export default function DashboardView({ onNavigate }) {
             border border-slate-100
           "
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#1464F6]" />
 

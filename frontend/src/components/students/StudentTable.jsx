@@ -100,25 +100,27 @@ export default function StudentTable({
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
-              <th className="py-3 px-4">Student ID</th>
-              <th className="py-3 px-4">Full Name</th>
-              <th className="py-3 px-4">Guardian Name</th>
-              <th className="py-3 px-4">Date of Birth</th>
-              <th className="py-3 px-4">Phone</th>
-              <th className="py-3 px-4">Email</th>
-              <th className="py-3 px-4">Blood Group</th>
-              <th className="py-3 px-4">Department</th>
-              <th className="py-3 px-4">Semester</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4">Actions</th>
+            <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase">
+              <th className="py-3 px-2.5 whitespace-nowrap">ID</th>
+              <th className="py-3 px-2.5 whitespace-nowrap">Full Name</th>
+              <th className="py-3 px-2.5 whitespace-nowrap">Guardian</th>
+              <th className="py-3 px-2.5 whitespace-nowrap">DOB</th>
+              <th className="py-3 px-2.5 whitespace-nowrap">Phone</th>
+              <th className="py-3 px-2.5 whitespace-nowrap">Email</th>
+              <th className="py-3 px-2 whitespace-nowrap">Blood</th>
+              <th className="py-3 px-2.5 whitespace-nowrap">Department</th>
+              <th className="py-3 px-2 whitespace-nowrap">Sem</th>
+              <th className="py-3 px-2 whitespace-nowrap">Status</th>
+              <th className="py-3 px-2.5 whitespace-nowrap w-px text-right">
+                Actions
+              </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100 text-sm">
+          <tbody className="divide-y divide-slate-100 text-xs">
             {loading ? (
               <tr>
                 <td colSpan={11} className="py-10 text-center text-slate-500">
@@ -142,48 +144,60 @@ export default function StudentTable({
                     key={stu.student_id}
                     className="hover:bg-slate-50/80 transition"
                   >
-                    <td className="py-3.5 px-4 font-semibold text-[#1464F6]">
+                    <td className="py-3 px-2.5 font-semibold text-[#1464F6] whitespace-nowrap">
                       {stu.student_id}
                     </td>
 
-                    <td className="py-3.5 px-4 font-medium text-slate-800">
+                    <td
+                      className="py-3 px-2.5 font-medium text-slate-800 max-w-[140px] xl:max-w-[180px] truncate"
+                      title={stu.student_name || ''}
+                    >
                       {stu.student_name || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td
+                      className="py-3 px-2.5 text-slate-600 max-w-[130px] xl:max-w-[170px] truncate"
+                      title={stu.guardian_name || ''}
+                    >
                       {stu.guardian_name || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td className="py-3 px-2.5 text-slate-600 whitespace-nowrap">
                       {stu.date_of_birth || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td className="py-3 px-2.5 text-slate-600 whitespace-nowrap">
                       {stu.phone_number || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td
+                      className="py-3 px-2.5 text-slate-600 max-w-[155px] xl:max-w-[215px] truncate"
+                      title={stu.email || ''}
+                    >
                       {stu.email || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td className="py-3 px-2 text-slate-600 whitespace-nowrap">
                       {stu.blood_group || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td
+                      className="py-3 px-2.5 text-slate-600 max-w-[115px] xl:max-w-[160px] truncate"
+                      title={stu.department || ''}
+                    >
                       {stu.department || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td className="py-3 px-2 text-slate-600 whitespace-nowrap">
                       {stu.semester || '—'}
                     </td>
 
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="py-3 px-2 whitespace-nowrap">
                       {getStatusBadge(stu.status)}
                     </td>
 
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
+                    <td className="py-3 px-2.5 whitespace-nowrap w-px">
+                      <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => setEditingStudent(stu)}
@@ -192,7 +206,7 @@ export default function StudentTable({
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4"
+                            className="h-3.5 w-3.5"
                             viewBox="0 0 20 20"
                             fill="currentColor"
                           >
@@ -211,7 +225,7 @@ export default function StudentTable({
                               ? 'Only Active students can be promoted'
                               : 'Promote to next semester'
                           }
-                          className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                          className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
                             canPromote
                               ? 'border border-[#1464F6]/30 bg-[#1464F6]/5 text-[#1464F6] hover:bg-[#1464F6]/10 cursor-pointer'
                               : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
@@ -224,7 +238,7 @@ export default function StudentTable({
                           type="button"
                           disabled={!feePending}
                           onClick={() => feePending && setFeeStudent(stu)}
-                          className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                          className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
                             feePending
                               ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
                               : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
@@ -258,7 +272,7 @@ export default function StudentTable({
       </div>
 
       {!loading && !error && totalStudents > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 px-4 py-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 px-4 py-3.5">
           <div className="text-sm text-slate-500">
             Showing{' '}
             <span className="font-semibold text-slate-700">

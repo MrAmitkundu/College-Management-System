@@ -201,9 +201,9 @@ export default function StudentsView({ currentUser }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+    <div className="bg-white rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-100">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl font-bold text-slate-800">
